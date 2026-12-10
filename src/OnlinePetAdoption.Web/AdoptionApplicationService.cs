@@ -18,6 +18,12 @@ public sealed class AdoptionApplicationService
 
     public void Submit(AdoptionAnimal animal, string applicantId)
     {
+        if (!animal.IsAvailable)
+        {
+            throw new InvalidOperationException(
+                "This animal is not available for adoption.");
+        }
+
         applications.Add(new AdoptionApplication(
             animal.Id,
             applicantId,
