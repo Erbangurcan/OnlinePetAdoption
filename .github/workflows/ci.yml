@@ -25,7 +25,11 @@ jobs:
 
       - name: Build
         run: dotnet build src/OnlinePetAdoption.Web --configuration Release
+      - name: Restore test packages
+        run: dotnet restore tests/OnlinePetAdoption.Tests/OnlinePetAdoption.Tests.csproj
 
+      - name: Run xUnit tests
+        run: dotnet test tests/OnlinePetAdoption.Tests/OnlinePetAdoption.Tests.csproj --configuration Release --no-restore
       - name: Check the running web host
         shell: bash
         run: |
