@@ -1,0 +1,27 @@
+@page "/animals/{animalId:int}/apply"
+@model OnlinePetAdoption.Web.Pages.ApplyModel
+@{
+    ViewData["Title"] = $"Apply for {Model.Animal.Name}";
+}
+
+<section class="form-page" aria-labelledby="application-title">
+    <a class="back-link" asp-page="/Index">← All animals</a>
+    <div class="panel">
+        <h1 id="application-title">Apply for @Model.Animal.Name</h1>
+        @if (Model.Animal.IsAvailable)
+        {
+            <form method="post" asp-page="/Apply" asp-route-animalId="@Model.Animal.Id">
+                <div asp-validation-summary="ModelOnly" class="validation"></div>
+                <label asp-for="ApplicantId">Applicant ID</label>
+                <p class="field-help" id="applicant-help">Use a demo ID such as applicant-001.</p>
+                <input asp-for="ApplicantId" maxlength="64" autocomplete="off" aria-describedby="applicant-help applicant-error" required />
+                <span asp-validation-for="ApplicantId" id="applicant-error" class="validation"></span>
+                <button type="submit" class="button">Submit application</button>
+            </form>
+        }
+        else
+        {
+            <p>Applications for @Model.Animal.Name are closed.</p>
+        }
+    </div>
+</section>

@@ -1,0 +1,19 @@
+@page "/applications/{id:guid}"
+@model OnlinePetAdoption.Web.Pages.ApplicationModel
+@{
+    ViewData["Title"] = "Application status";
+}
+
+<section class="form-page" aria-labelledby="receipt-title">
+    <a class="back-link" asp-page="/Index">← All animals</a>
+    <div class="panel">
+        <h1 id="receipt-title">Application for @Model.AnimalName</h1>
+        <dl class="receipt-details">
+            <dt>Status</dt>
+            <dd><span class="status status-available">@Model.Application.Status</span></dd>
+            <dt>Application reference</dt>
+            <dd><code>@Model.Application.Id</code></dd>
+        </dl>
+        <p>Keep this page address to check your application status.</p>
+    </div>
+</section>
