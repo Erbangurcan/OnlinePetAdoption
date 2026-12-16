@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] | Online Pet Adoption</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-content">
+            <a class="site-name" asp-page="/Index">Online Pet Adoption</a>
+            <nav aria-label="Main navigation"><a asp-page="/Index">Animals</a></nav>
+        </div>
+    </header>
+    <main class="container" id="main-content">
+        @RenderBody()
+    </main>
+</body>
+</html>
