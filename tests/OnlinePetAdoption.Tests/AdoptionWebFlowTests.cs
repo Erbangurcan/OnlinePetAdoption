@@ -8,6 +8,10 @@ namespace OnlinePetAdoption.Tests;
 
 public sealed class AdoptionWebFlowTests : IAsyncLifetime
 {
+    private const string StaffId = "staff001";
+    private const string AccessCode = "test-access-code";
+    private const string BlankCodeStaffId = "staff002";
+
     private readonly DirectoryInfo dataDirectory =
         Directory.CreateTempSubdirectory("pet-adoption-test-");
 
@@ -164,27 +168,136 @@ public sealed class AdoptionWebFlowTests : IAsyncLifetime
         Assert.False(File.Exists(StoragePath));
     }
 
-    private async Task<HttpResponseMessage> SubmitAsync(int animalId)
+    [Theory]
+    [InlineData("Approve")]
+    [InlineData("Reject")]
+    public async Task Decision_ByApplicant_IsRefusedWithoutDisclosingTheCase(string decision)
     {
-        var form = await client.GetStringAsync("/animals/1/apply");
+        var receiptPath = await SubmitAndGetReceiptPathAsync();
 
+        using var existing = await DecideAsync(decision, IdFrom(receiptPath), formPath: "/animals/1/apply");
+        using var unknown = await DecideAsync(decision, Guid.NewGuid().ToString(), formPath: "/animals/1/apply");
+        using var list = await client.GetAsync("/staff");
+
+        foreach (var response in new[] { existing, unknown, list })
+        {
+            Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+            Assert.Equal("/staff/signin", response.Headers.Location!.AbsolutePath, ignoreCase: true);
+        }
+
+        var receipt = await client.GetStringAsync(receiptPath);
+        Assert.Contains("Submitted", receipt);
+        Assert.DoesNotContain("Approved", receipt);
+        Assert.DoesNotContain("Rejected", receipt);
+    }
+
+    [Fact]
+    public async Task Approve_AfterRejection_ReturnsConflictAndStaysRejectedAfterRestart()
+    {
+        var receiptPath = await SubmitAndGetReceiptPathAsync();
+        using var signIn = await SignInAsync(StaffId, AccessCode);
+        Assert.Equal(HttpStatusCode.Redirect, signIn.StatusCode);
+
+        using var rejection = await DecideAsync("Reject", IdFrom(receiptPath));
+        using var approval = await DecideAsync("Approve", IdFrom(receiptPath));
+
+        Assert.Equal(HttpStatusCode.Redirect, rejection.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, approval.StatusCode);
+
+        await StopAsync();
+        await StartAsync();
+
+        Assert.Contains("Rejected", await client.GetStringAsync(receiptPath));
+    }
+
+    [Fact]
+    public async Task Approve_ByStaff_ShowsApprovedOnTheReceipt()
+    {
+        var receiptPath = await SubmitAndGetReceiptPathAsync();
+        using var signIn = await SignInAsync(StaffId, AccessCode);
+
+        using var approval = await DecideAsync("Approve", IdFrom(receiptPath));
+        using var unknown = await DecideAsync("Approve", Guid.NewGuid().ToString());
+
+        Assert.Equal(HttpStatusCode.Redirect, approval.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
+        Assert.Contains("Approved", await client.GetStringAsync(receiptPath));
+    }
+
+    [Fact]
+    public async Task DecisionHistory_AfterRestart_NamesTheReviewerOnlyToStaff()
+    {
+        var receiptPath = await SubmitAndGetReceiptPathAsync();
+        using var signIn = await SignInAsync(StaffId, AccessCode);
+        using var approval = await DecideAsync("Approve", IdFrom(receiptPath));
+
+        await StopAsync();
+        await StartAsync();
+
+        var receipt = await client.GetStringAsync(receiptPath);
+        Assert.Equal(["Submitted", "Approved"], HistoryStatuses(receipt));
+        Assert.DoesNotContain(StaffId, receipt);
+
+        using var secondSignIn = await SignInAsync(StaffId, AccessCode);
+        var staffPage = await client.GetStringAsync("/staff");
+        Assert.Equal(["Submitted", "Approved"], HistoryStatuses(staffPage));
+        Assert.Contains($"Approved by {StaffId}", staffPage);
+    }
+
+    private static string[] HistoryStatuses(string html) =>
+        Regex.Matches(html, """<time datetime="[^"]+">[^<]+</time>\s*(\w+)""")
+            .Select(match => match.Groups[1].Value)
+            .ToArray();
+
+    [Theory]
+    [InlineData(StaffId, "wrong-code")]
+    [InlineData("applicant-001", AccessCode)]
+    [InlineData(BlankCodeStaffId, "")]
+    public async Task SignIn_WithInvalidCredentials_DoesNotOpenStaffPages(string staffId, string accessCode)
+    {
+        using var signIn = await SignInAsync(staffId, accessCode);
+        using var list = await client.GetAsync("/staff");
+
+        Assert.Equal(HttpStatusCode.OK, signIn.StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, list.StatusCode);
+    }
+
+    private async Task<Uri> SubmitAndGetReceiptPathAsync()
+    {
+        using var response = await SubmitAsync(animalId: 1);
+        return Assert.IsType<Uri>(response.Headers.Location);
+    }
+
+    private static string IdFrom(Uri receiptPath) => receiptPath.OriginalString.Split('/')[^1];
+
+    private Task<HttpResponseMessage> SignInAsync(string staffId, string accessCode) =>
+        PostFormAsync("/staff/signin", "/staff/signin", new()
+        {
+            ["StaffId"] = staffId,
+            ["AccessCode"] = accessCode
+        });
+
+    private Task<HttpResponseMessage> DecideAsync(string decision, string id, string formPath = "/staff") =>
+        PostFormAsync(formPath, $"/staff?handler={decision}&id={id}", []);
+
+    private Task<HttpResponseMessage> SubmitAsync(int animalId) =>
+        PostFormAsync("/animals/1/apply", $"/animals/{animalId}/apply", new()
+        {
+            ["ApplicantId"] = "applicant-web-test"
+        });
+
+    private async Task<HttpResponseMessage> PostFormAsync(
+        string formPath, string path, Dictionary<string, string> fields)
+    {
+        var form = await client.GetStringAsync(formPath);
         var token = Regex.Match(form,
             """<input(?=[^>]*\bname="__RequestVerificationToken")(?=[^>]*\bvalue="([^"]+)")[^>]*>""");
+        Assert.True(token.Success, "The form should include an antiforgery token.");
 
-        Assert.True(
-            token.Success,
-            "The application form should include an antiforgery token.");
+        fields["__RequestVerificationToken"] = WebUtility.HtmlDecode(token.Groups[1].Value);
+        using var data = new FormUrlEncodedContent(fields);
 
-        using var data = new FormUrlEncodedContent(
-            new Dictionary<string, string>
-            {
-                ["ApplicantId"] = "applicant-web-test",
-                ["__RequestVerificationToken"] =
-                    WebUtility.HtmlDecode(token.Groups[1].Value)
-            });
-
-        return await client.PostAsync(
-            $"/animals/{animalId}/apply", data);
+        return await client.PostAsync(path, data);
     }
 
     private async Task StartAsync()
@@ -192,6 +305,8 @@ public sealed class AdoptionWebFlowTests : IAsyncLifetime
         app = Program.BuildApplication([
             "--urls", "http://127.0.0.1:0",
             "--Adoptions:StoragePath", StoragePath,
+            $"--Staff:Accounts:{StaffId}", AccessCode,
+            $"--Staff:Accounts:{BlankCodeStaffId}", "",
             "--Logging:LogLevel:Default", "Warning"
         ]);
 

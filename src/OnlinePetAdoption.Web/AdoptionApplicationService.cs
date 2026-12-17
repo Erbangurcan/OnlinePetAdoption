@@ -4,14 +4,20 @@ namespace OnlinePetAdoption.Web.Adoptions;
 
 public sealed record AdoptionAnimal(int Id, bool IsAvailable);
 
+// Stored as numbers in the JSON file, so only append new values.
 public enum ApplicationStatus
 {
-    Submitted
+    Submitted,
+    Approved,
+    Rejected
 }
+
+public sealed record Reviewer(string Id, bool IsStaff);
 
 public sealed record ApplicationHistoryEntry(
     ApplicationStatus Status,
-    DateTimeOffset Timestamp);
+    DateTimeOffset Timestamp,
+    string? ReviewerId = null);
 
 public sealed record AdoptionApplication(
     int AnimalId,
@@ -86,6 +92,62 @@ public sealed class AdoptionApplicationService
         }
 
         return application;
+    }
+
+    public AdoptionApplication Approve(Guid id, Reviewer reviewer) =>
+        Decide(id, reviewer, ApplicationStatus.Approved);
+
+    public AdoptionApplication Reject(Guid id, Reviewer reviewer) =>
+        Decide(id, reviewer, ApplicationStatus.Rejected);
+
+    private AdoptionApplication Decide(Guid id, Reviewer reviewer, ApplicationStatus decision)
+    {
+        if (!reviewer.IsStaff)
+        {
+            throw new UnauthorizedAccessException("Only authorized staff may review applications.");
+        }
+
+        lock (gate)
+        {
+            var index = applications.FindIndex(application => application.Id == id);
+            if (index < 0)
+            {
+                throw new KeyNotFoundException("The application does not exist.");
+            }
+
+            if (applications[index].Status != ApplicationStatus.Submitted)
+            {
+                throw new InvalidOperationException("Only a submitted application can be reviewed.");
+            }
+
+            var current = applications[index];
+            var decided = current with
+            {
+                Status = decision,
+                History =
+                [
+                    .. current.History,
+                    new ApplicationHistoryEntry(decision, DateTimeOffset.UtcNow, reviewer.Id)
+                ]
+            };
+            if (storagePath is not null)
+            {
+                List<AdoptionApplication> snapshot = [.. applications];
+                snapshot[index] = decided;
+                Save(storagePath, snapshot);
+            }
+
+            applications[index] = decided;
+            return decided;
+        }
+    }
+
+    public IReadOnlyList<AdoptionApplication> GetAll()
+    {
+        lock (gate)
+        {
+            return applications.ToArray();
+        }
     }
 
     public IReadOnlyList<AdoptionApplication> GetForAnimal(

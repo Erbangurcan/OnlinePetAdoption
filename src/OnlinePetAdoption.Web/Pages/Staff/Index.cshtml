@@ -1,0 +1,59 @@
+@page "/staff"
+@model OnlinePetAdoption.Web.Pages.Staff.IndexModel
+@{
+    ViewData["Title"] = "Review applications";
+}
+
+<section class="intro" aria-labelledby="review-title">
+    <h1 id="review-title">Review applications</h1>
+    <p>Signed in as @User.Identity!.Name.</p>
+    <form method="post" asp-page-handler="SignOut">
+        <button type="submit" class="button">Sign out</button>
+    </form>
+</section>
+
+@if (Model.ErrorMessage is not null)
+{
+    <p class="validation" role="alert">@Model.ErrorMessage</p>
+}
+
+@if (Model.Applications.Count == 0)
+{
+    <p>There are no applications yet.</p>
+}
+
+<div class="animal-grid">
+    @foreach (var application in Model.Applications)
+    {
+        var animalName = ShelterCatalog.Find(application.AnimalId)?.Name ?? $"Animal #{application.AnimalId}";
+        <article class="animal-card">
+            <div class="animal-meta">
+                <span>@application.ApplicantId</span>
+                <span class="status @(application.Status == ApplicationStatus.Rejected ? "status-closed" : "status-available")">@application.Status</span>
+            </div>
+            <h2>@animalName</h2>
+            <p>Reference <code>@application.Id</code></p>
+            @if (application.History.Count > 0)
+            {
+                <ol class="application-history" aria-label="Application history">
+                    @foreach (var entry in application.History.OrderBy(entry => entry.Timestamp))
+                    {
+                        <li>
+                            <time datetime="@entry.Timestamp.UtcDateTime.ToString("O")">@entry.Timestamp.UtcDateTime.ToString("dd MMM yyyy HH:mm:ss", CultureInfo.InvariantCulture) UTC</time>
+                            @entry.Status@(entry.ReviewerId is null ? "" : $" by {entry.ReviewerId}")
+                        </li>
+                    }
+                </ol>
+            }
+            @if (application.Status == ApplicationStatus.Submitted)
+            {
+                <form method="post" class="decision-form">
+                    <button type="submit" class="button" asp-page-handler="Approve" asp-route-id="@application.Id"
+                            aria-label="Approve @application.ApplicantId for @animalName">Approve</button>
+                    <button type="submit" class="button button-secondary" asp-page-handler="Reject" asp-route-id="@application.Id"
+                            aria-label="Reject @application.ApplicantId for @animalName">Reject</button>
+                </form>
+            }
+        </article>
+    }
+</div>
