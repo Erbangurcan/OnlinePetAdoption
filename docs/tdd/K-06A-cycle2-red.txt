@@ -1,0 +1,6 @@
+Command: dotnet test tests/OnlinePetAdoption.Tests/OnlinePetAdoption.Tests.csproj
+started Cum 18.12.2026  1:03:58,43 
+OnlinePetAdoption\tests\OnlinePetAdoption.Tests\PlacementServiceTests.cs(37,40): error CS0117: 'ApplicationStatus' bir 'Closed' tanımı içermiyor [OnlinePetAdoption\tests\OnlinePetAdoption.Tests\OnlinePetAdoption.Tests.csproj]
+OnlinePetAdoption\tests\OnlinePetAdoption.Tests\PlacementServiceTests.cs(38,40): error CS0117: 'ApplicationStatus' bir 'Closed' tanımı içermiyor [OnlinePetAdoption\tests\OnlinePetAdoption.Tests\OnlinePetAdoption.Tests.csproj]
+OnlinePetAdoption\tests\OnlinePetAdoption.Tests\PlacementServiceTests.cs(39,84): error CS1061: 'ApplicationHistoryEntry' bir 'Reason' tanımı içermiyor ve 'ApplicationHistoryEntry' türünde bir ilk bağımsız değişken kabul eden hiçbir erişilebilir 'Reason' genişletme yöntemi bulunamadı (bir kullanma yönergeniz veya derleme başvurunuz eksik olabilir mi?) [OnlinePetAdoption\tests\OnlinePetAdoption.Tests\OnlinePetAdoption.Tests.csproj]
+exitcode 1 

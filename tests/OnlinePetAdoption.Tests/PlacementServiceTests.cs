@@ -22,4 +22,21 @@ public class PlacementServiceTests
         Assert.NotEqual(ApplicationStatus.Approved, service.Find(second.Id)!.Status);
         Assert.Single(service.GetForAnimal(Hazel.Id), application => application.Status == ApplicationStatus.Approved);
     }
+
+    [Fact]
+    public void Approve_ClosesOtherSubmittedApplicationsForTheSameAnimalOnly()
+    {
+        var milo = new AdoptionAnimal(Id: 1, IsAvailable: true);
+        var approved = service.Submit(Hazel, "applicant-001");
+        var competing = service.Submit(Hazel, "applicant-002");
+        var unrelated = service.Submit(milo, "applicant-003");
+
+        service.Approve(approved.Id, Staff);
+
+        var closed = service.Find(competing.Id)!;
+        Assert.Equal(ApplicationStatus.Closed, closed.Status);
+        Assert.Equal(ApplicationStatus.Closed, closed.History[^1].Status);
+        Assert.Equal("Closed because this animal was adopted.", closed.History[^1].Reason);
+        Assert.Equal(ApplicationStatus.Submitted, service.Find(unrelated.Id)!.Status);
+    }
 }
