@@ -53,6 +53,7 @@ Backlog → Ready → In Progress → Review → Done
 - Animal availability information
 - Adoption application submission
 - Application status retrieval
+- Authorized staff review (approve or reject)
 - Persistent JSON storage
 - Application validation
 - Automated unit and integration tests
@@ -60,8 +61,6 @@ Backlog → Ready → In Progress → Review → Done
 
 ## 6. Planned Features
 
-- Authorized staff review
-- Application approval and rejection
 - Single placement enforcement
 - Application history
 - Deployment and recovery
@@ -102,6 +101,24 @@ http://127.0.0.1:5087/health
 
 Expected response: Healthy
 
+### Staff review
+
+Staff accounts come from configuration. No account exists by default,
+so nobody can review applications until one is set. Set a demo access code
+of your own in PowerShell before running the application.
+
+```powershell
+$env:Staff__Accounts__staff001 = "choose-a-demo-code"
+```
+
+In Bash, use `export Staff__Accounts__staff001="choose-a-demo-code"`.
+
+Open http://127.0.0.1:5087/staff and sign in as staff001.
+Never commit access codes to the repository.
+
+Approval changes only the application status. Placement, closing competing
+applications and decision history are not implemented yet.
+
 ## 8. Running Tests
 
 ```bash
@@ -111,7 +128,8 @@ dotnet test tests/OnlinePetAdoption.Tests --configuration Release
 The project uses xUnit for automated testing.
 
 Testing covers application submission, animal availability,
-application retrieval and persistence.
+application retrieval, persistence, staff authorization and
+invalid review transitions.
 
 ## 9. Data Storage
 

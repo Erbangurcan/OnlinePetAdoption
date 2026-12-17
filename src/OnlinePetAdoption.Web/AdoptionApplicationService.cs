@@ -85,14 +85,34 @@ public sealed class AdoptionApplicationService
         lock (gate)
         {
             var index = applications.FindIndex(application => application.Id == id);
+            if (index < 0)
+            {
+                throw new KeyNotFoundException("The application does not exist.");
+            }
+
             if (applications[index].Status != ApplicationStatus.Submitted)
             {
                 throw new InvalidOperationException("Only a submitted application can be reviewed.");
             }
 
             var decided = applications[index] with { Status = decision };
+            if (storagePath is not null)
+            {
+                List<AdoptionApplication> snapshot = [.. applications];
+                snapshot[index] = decided;
+                Save(storagePath, snapshot);
+            }
+
             applications[index] = decided;
             return decided;
+        }
+    }
+
+    public IReadOnlyList<AdoptionApplication> GetAll()
+    {
+        lock (gate)
+        {
+            return applications.ToArray();
         }
     }
 

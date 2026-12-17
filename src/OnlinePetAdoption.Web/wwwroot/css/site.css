@@ -109,6 +109,10 @@ p { margin: 0; }
 
 .animal-card .button { margin-top: 1rem; }
 .button:hover { background: #164632; }
+.button-secondary { color: #544725; background: #f3ebd4; }
+.button-secondary:hover { background: #e8dcb9; }
+.decision-form { display: flex; flex-wrap: wrap; gap: .5rem; }
+.site-header nav { display: flex; gap: 1rem; }
 :focus-visible { outline: 3px solid #925900; outline-offset: 3px; }
 
 .form-page {

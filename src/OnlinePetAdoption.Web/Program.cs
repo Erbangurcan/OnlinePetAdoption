@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using OnlinePetAdoption.Web.Adoptions;
 
@@ -13,7 +14,22 @@ public partial class Program
             ApplicationName = typeof(Program).Assembly.GetName().Name
         });
 
-        builder.Services.AddRazorPages();
+        builder.Services.AddRazorPages(options =>
+        {
+            options.Conventions.AuthorizeFolder("/Staff", StaffAccounts.Role);
+            options.Conventions.AllowAnonymousToPage("/Staff/SignIn");
+        });
+        builder.Services.AddSingleton<StaffAccounts>();
+        builder.Services.AddAuthorizationBuilder()
+            .AddPolicy(StaffAccounts.Role, policy => policy.RequireRole(StaffAccounts.Role));
+        builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+            .AddCookie(options =>
+            {
+                options.LoginPath = "/staff/signin";
+                options.AccessDeniedPath = "/staff/signin";
+                options.Cookie.SameSite = SameSiteMode.Strict;
+                options.ExpireTimeSpan = TimeSpan.FromHours(8);
+            });
         builder.Services.AddHealthChecks();
         var configuredPath = builder.Configuration["Adoptions:StoragePath"];
         var storagePath = Path.GetFullPath(
@@ -36,6 +52,8 @@ public partial class Program
 
         var app = builder.Build();
         app.UseStaticFiles();
+        app.UseAuthentication();
+        app.UseAuthorization();
         app.MapRazorPages();
         app.MapHealthChecks("/health");
         return app;

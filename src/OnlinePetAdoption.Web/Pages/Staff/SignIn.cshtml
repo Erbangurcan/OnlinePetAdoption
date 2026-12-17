@@ -1,0 +1,21 @@
+@page "/staff/signin"
+@model OnlinePetAdoption.Web.Pages.Staff.SignInModel
+@{
+    ViewData["Title"] = "Staff sign-in";
+}
+
+<section class="form-page" aria-labelledby="signin-title">
+    <div class="panel">
+        <h1 id="signin-title">Staff sign-in</h1>
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="validation" role="alert"></div>
+            <label asp-for="StaffId">Staff ID</label>
+            <input asp-for="StaffId" maxlength="64" autocomplete="username" required />
+            <span asp-validation-for="StaffId" class="validation"></span>
+            <label asp-for="AccessCode">Access code</label>
+            <input asp-for="AccessCode" type="password" maxlength="128" autocomplete="current-password" required />
+            <span asp-validation-for="AccessCode" class="validation"></span>
+            <button type="submit" class="button">Sign in</button>
+        </form>
+    </div>
+</section>

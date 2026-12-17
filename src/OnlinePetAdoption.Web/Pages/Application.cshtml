@@ -10,7 +10,7 @@
         <h1 id="receipt-title">Application for @Model.AnimalName</h1>
         <dl class="receipt-details">
             <dt>Status</dt>
-            <dd><span class="status status-available">@Model.Application.Status</span></dd>
+            <dd><span class="status @(Model.Application.Status == ApplicationStatus.Rejected ? "status-closed" : "status-available")">@Model.Application.Status</span></dd>
             <dt>Application reference</dt>
             <dd><code>@Model.Application.Id</code></dd>
         </dl>
