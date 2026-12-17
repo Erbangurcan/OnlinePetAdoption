@@ -8,7 +8,8 @@ public sealed record AdoptionAnimal(int Id, bool IsAvailable);
 public enum ApplicationStatus
 {
     Submitted,
-    Approved
+    Approved,
+    Rejected
 }
 
 public sealed record Reviewer(string Id, bool IsStaff);
@@ -68,7 +69,13 @@ public sealed class AdoptionApplicationService
         return application;
     }
 
-    public AdoptionApplication Approve(Guid id, Reviewer reviewer)
+    public AdoptionApplication Approve(Guid id, Reviewer reviewer) =>
+        Decide(id, reviewer, ApplicationStatus.Approved);
+
+    public AdoptionApplication Reject(Guid id, Reviewer reviewer) =>
+        Decide(id, reviewer, ApplicationStatus.Rejected);
+
+    private AdoptionApplication Decide(Guid id, Reviewer reviewer, ApplicationStatus decision)
     {
         if (!reviewer.IsStaff)
         {
@@ -78,7 +85,7 @@ public sealed class AdoptionApplicationService
         lock (gate)
         {
             var index = applications.FindIndex(application => application.Id == id);
-            var decided = applications[index] with { Status = ApplicationStatus.Approved };
+            var decided = applications[index] with { Status = decision };
             applications[index] = decided;
             return decided;
         }
