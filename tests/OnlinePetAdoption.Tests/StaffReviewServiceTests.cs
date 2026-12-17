@@ -45,4 +45,34 @@ public class StaffReviewServiceTests
 
         Assert.Equal(ApplicationStatus.Rejected, service.Find(application.Id)!.Status);
     }
+
+    [Fact]
+    public void Reject_ByNonStaff_IsRefusedAndLeavesApplicationSubmitted()
+    {
+        var application = service.Submit(AvailableAnimal, "applicant-001");
+
+        Assert.Throws<UnauthorizedAccessException>(
+            () => service.Reject(application.Id, Applicant));
+
+        Assert.Equal(ApplicationStatus.Submitted, service.Find(application.Id)!.Status);
+    }
+
+    [Fact]
+    public void Decisions_ForApprovedApplication_AreRefused()
+    {
+        var application = service.Submit(AvailableAnimal, "applicant-001");
+        service.Approve(application.Id, Staff);
+
+        Assert.Throws<InvalidOperationException>(() => service.Approve(application.Id, Staff));
+        Assert.Throws<InvalidOperationException>(() => service.Reject(application.Id, Staff));
+
+        Assert.Equal(ApplicationStatus.Approved, service.Find(application.Id)!.Status);
+    }
+
+    [Fact]
+    public void Approve_ForUnknownApplication_ChecksAuthorityBeforeExistence()
+    {
+        Assert.Throws<UnauthorizedAccessException>(() => service.Approve(Guid.NewGuid(), Applicant));
+        Assert.Throws<KeyNotFoundException>(() => service.Approve(Guid.NewGuid(), Staff));
+    }
 }
