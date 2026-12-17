@@ -111,6 +111,7 @@ p { margin: 0; }
 .button:hover { background: #164632; }
 .button-secondary { color: #544725; background: #f3ebd4; }
 .button-secondary:hover { background: #e8dcb9; }
+.animal-card .application-history { margin: .75rem 0 0; padding-left: 1.25rem; font-size: .9rem; }
 .decision-form { display: flex; flex-wrap: wrap; gap: .5rem; }
 .site-header nav { display: flex; gap: 1rem; }
 :focus-visible { outline: 3px solid #925900; outline-offset: 3px; }

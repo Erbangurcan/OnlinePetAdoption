@@ -54,6 +54,7 @@ Backlog → Ready → In Progress → Review → Done
 - Adoption application submission
 - Application status retrieval
 - Authorized staff review (approve or reject)
+- Application history with decision times, reviewer shown to staff only
 - Persistent JSON storage
 - Application validation
 - Automated unit and integration tests
@@ -62,7 +63,6 @@ Backlog → Ready → In Progress → Review → Done
 ## 6. Planned Features
 
 - Single placement enforcement
-- Application history
 - Deployment and recovery
 
 ## 7. Installation
@@ -116,8 +116,8 @@ In Bash, use `export Staff__Accounts__staff001="choose-a-demo-code"`.
 Open http://127.0.0.1:5087/staff and sign in as staff001.
 Never commit access codes to the repository.
 
-Approval changes only the application status. Placement, closing competing
-applications and decision history are not implemented yet.
+Approval changes only the application status. Placement and closing
+competing applications are not implemented yet.
 
 ## 8. Running Tests
 

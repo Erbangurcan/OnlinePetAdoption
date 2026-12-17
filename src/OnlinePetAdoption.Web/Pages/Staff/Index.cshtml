@@ -33,6 +33,18 @@
             </div>
             <h2>@animalName</h2>
             <p>Reference <code>@application.Id</code></p>
+            @if (application.History.Count > 0)
+            {
+                <ol class="application-history" aria-label="Application history">
+                    @foreach (var entry in application.History.OrderBy(entry => entry.Timestamp))
+                    {
+                        <li>
+                            <time datetime="@entry.Timestamp.UtcDateTime.ToString("O")">@entry.Timestamp.UtcDateTime.ToString("dd MMM yyyy HH:mm:ss", CultureInfo.InvariantCulture) UTC</time>
+                            @entry.Status@(entry.ReviewerId is null ? "" : $" by {entry.ReviewerId}")
+                        </li>
+                    }
+                </ol>
+            }
             @if (application.Status == ApplicationStatus.Submitted)
             {
                 <form method="post" class="decision-form">

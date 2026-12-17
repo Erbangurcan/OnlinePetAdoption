@@ -16,7 +16,8 @@ public sealed record Reviewer(string Id, bool IsStaff);
 
 public sealed record ApplicationHistoryEntry(
     ApplicationStatus Status,
-    DateTimeOffset Timestamp);
+    DateTimeOffset Timestamp,
+    string? ReviewerId = null);
 
 public sealed record AdoptionApplication(
     int AnimalId,
@@ -119,7 +120,16 @@ public sealed class AdoptionApplicationService
                 throw new InvalidOperationException("Only a submitted application can be reviewed.");
             }
 
-            var decided = applications[index] with { Status = decision };
+            var current = applications[index];
+            var decided = current with
+            {
+                Status = decision,
+                History =
+                [
+                    .. current.History,
+                    new ApplicationHistoryEntry(decision, DateTimeOffset.UtcNow, reviewer.Id)
+                ]
+            };
             if (storagePath is not null)
             {
                 List<AdoptionApplication> snapshot = [.. applications];
