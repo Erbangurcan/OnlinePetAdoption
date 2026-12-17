@@ -1,0 +1,402 @@
+# Software Requirements Specification
+
+## 1. Project Information
+
+- Project: Online Pet Adoption Site (Topic 16)
+- Methodology: Kanban
+- Work item: K-03 - Validate the first requirements baseline
+- Version: 0.2
+- Status: Draft. Client validation and independent review are pending.
+- Prepared by: Efe Şamil Sarıgül
+- Baseline revision of the code: `main` at `14fb039`
+
+## 2. Introduction
+
+The system supports one animal shelter in managing adoption applications and placements. Applicants browse animals and submit applications. Authorized staff review applications and record decisions. Adopter assessment and the physical handover happen outside the system.
+
+### 2.1 Scope
+
+In scope: animal listing, application submission, staff sign-in and review, placement status and application history.
+
+Out of scope: automated applicant scoring, external identity verification, payments and notifications.
+
+### 2.2 Sources
+
+| Code | Source |
+|---|---|
+| D1 | Course brief, Topic 16 |
+| D3 | [Kickoff](OnlinePetAdoption_Kickoff.md) |
+| K-01 | [Requirements and decision register](RequirementsDecisions.md), [stakeholder analysis](StakeholderAnalysis.md), [document analysis](DocumentAnalysis.md) |
+| CODE | Implementation and tests on `main` at `14fb039` |
+
+The client interview and the independent review are still pending in K-01. No requirement in this version cites client feedback. Every requirement stays Draft until it is validated.
+
+### 2.3 Classification
+
+- Level: User or System
+- Nature: Functional or Non-functional
+- Domain: a rule that comes from the Topic 16 shelter constraints
+
+### 2.4 Status Values
+
+- Draft: proposed, not validated with the client
+- Draft (implemented): proposed, implemented and covered by tests on `main`
+- Validated: confirmed by the client and the independent review
+
+## 3. Stakeholders
+
+| Stakeholder | Uses the system? | Goal |
+|---|---|---|
+| Adoption Coordinator (client representative) | Yes | Set shelter policy and approve requirement changes |
+| Shelter staff member | Yes | Review cases quickly and keep a reliable record |
+| Applicant | Yes | Get a receipt and a clear outcome, keep personal data private |
+| Foster caregiver | No (indirect) | Avoid preparing one animal for two handovers |
+| Independent requirements reviewer | No | Find missing cases and ambiguous rules |
+
+Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
+
+## 4. User Requirements
+
+### UR-01
+- Statement: Applicants shall be able to see which animals are open for applications.
+- Classification: User, Functional
+- Source: D1, K01-R1
+- Rationale: Applicants decide before filling in a form.
+- Priority: High
+- Dependencies: None
+- Status: Draft (implemented)
+- Version: 0.2
+- Verification Method: Acceptance test, walkthrough A
+
+### UR-02
+- Statement: Applicants shall be able to submit an adoption application for an available animal and receive a reference.
+- Classification: User, Functional, Domain
+- Source: D1, D3 UR-01, K01-R2
+- Rationale: Submission starts the adoption workflow.
+- Priority: High
+- Dependencies: UR-01
+- Status: Draft (implemented)
+- Version: 0.2
+- Verification Method: Acceptance test, walkthroughs A and B
+
+### UR-03
+- Statement: Applicants shall be able to check the status of their application with its reference.
+- Classification: User, Functional
+- Source: K01-R6, Q7
+- Rationale: Applicants need a clear outcome.
+- Priority: Medium
+- Dependencies: UR-02
+- Status: Draft (implemented without ownership check, see Q7)
+- Version: 0.2
+- Verification Method: Acceptance test
+
+### UR-04
+- Statement: Authorized staff shall be able to approve or reject submitted applications.
+- Classification: User, Functional, Domain
+- Source: D1, D3 SR-01, K01-R3
+- Rationale: Staff make adoption decisions.
+- Priority: High
+- Dependencies: UR-02
+- Status: Draft (implemented)
+- Version: 0.2
+- Verification Method: Acceptance tests T1 and T2
+
+### UR-05
+- Statement: An approved application shall result in exactly one finalized placement for the animal.
+- Classification: User, Functional, Domain
+- Source: D1, D3 SR-02, K01-R4, DEC-01
+- Rationale: An animal can be placed with only one adopter.
+- Priority: High
+- Dependencies: UR-04
+- Status: Draft
+- Version: 0.2
+- Verification Method: Acceptance tests T4 and T5
+
+### UR-06
+- Statement: Authorized staff shall be able to see who changed an application, when, and to which status.
+- Classification: User, Functional, Domain
+- Source: D1, K01-R6
+- Rationale: Decisions must be traceable.
+- Priority: Medium
+- Dependencies: UR-04
+- Status: Draft (implemented)
+- Version: 0.2
+- Verification Method: Acceptance test T6
+
+## 5. System Requirements
+
+### SR-01
+- Statement: The system shall list each animal with its name, species, description and availability, and shall link only available animals to the application form.
+- Classification: System, Functional
+- Refines: UR-01
+- Source: K01-R1, CODE
+- Rationale: Applicants should not open forms they cannot submit.
+- Priority: High
+- Dependencies: None
+- Status: Draft (implemented)
+- Version: 0.2
+- Verification Method: `Catalog_ListsAnimalsAndLinksOnlyAvailableAnimalsToApplicationForms`
+
+### SR-02
+- Statement: The system shall refuse a submission for an unavailable animal with HTTP 409 and for an unknown animal with HTTP 404, without storing an application.
+- Classification: System, Functional, Domain
+- Refines: UR-02
+- Source: K01-R2, Q3, CODE
+- Rationale: Prevent applications that cannot be accepted.
+- Priority: High
+- Dependencies: SR-01
+- Status: Draft (implemented)
+- Version: 0.2
+- Verification Method: `Submit_ForUnavailableAnimal_RejectsWithoutSaving`, `SubmitUnavailableApplication_RejectsWithoutSaving`, walkthrough B
+
+### SR-03
+- Statement: The system shall require an applicant ID of 1 to 64 characters and shall show a validation error without storing an application when the ID is blank or too long.
+- Classification: System, Functional
+- Refines: UR-02
+- Source: K01-R2, walkthrough A, CODE
+- Rationale: Every application must belong to an identifiable applicant.
+- Priority: High
+- Dependencies: SR-02
+- Status: Draft (implemented, automated test missing)
+- Version: 0.2
+- Verification Method: Automated web test to be added
+
+### SR-04
+- Statement: The system shall give each accepted application a unique reference and the status Submitted.
+- Classification: System, Functional
+- Refines: UR-02, UR-03
+- Source: K01-R2, CODE
+- Rationale: Cases must be referenced unambiguously.
+- Priority: High
+- Dependencies: SR-02, SR-03
+- Status: Draft (implemented)
+- Version: 0.2
+- Verification Method: `Submit_ForAvailableAnimal_SavesApplicationAsSubmitted`
+
+### SR-05
+- Statement: The system shall store applications, decisions and history so that they are unchanged after an application restart.
+- Classification: System, Functional
+- Refines: UR-02, UR-03, UR-06
+- Source: K01-R2, K01-R6, CODE (JSON file storage)
+- Rationale: Records must not be lost.
+- Priority: High
+- Dependencies: None
+- Status: Draft (implemented)
+- Version: 0.2
+- Verification Method: `SubmitAvailableApplication_CanReadSubmittedReceiptAfterRestart`, `Approve_AfterRejection_ReturnsConflictAndStaysRejectedAfterRestart`
+
+### SR-06
+- Statement: The system shall open staff pages only for users signed in with a configured staff account and shall refuse invalid credentials.
+- Classification: System, Functional, Domain
+- Refines: UR-04
+- Source: K01-R3, CODE
+- Rationale: Decisions need an authenticated staff identity.
+- Priority: High
+- Dependencies: None
+- Status: Draft (implemented)
+- Version: 0.2
+- Verification Method: `SignIn_WithInvalidCredentials_DoesNotOpenStaffPages`
+
+### SR-07
+- Statement: The system shall refuse approval or rejection by a user without staff authority before disclosing case details, and shall leave the application unchanged.
+- Classification: System, Functional, Domain
+- Refines: UR-04
+- Source: D1, D3 SR-01, K01-R3, decision table row 1
+- Rationale: Only the shelter may decide.
+- Priority: High
+- Dependencies: SR-06
+- Status: Draft (implemented)
+- Version: 0.2
+- Verification Method: T1, `Approve_ByNonStaff_IsRefusedAndLeavesApplicationSubmitted`, `Reject_ByNonStaff_IsRefusedAndLeavesApplicationSubmitted`, `Approve_ForUnknownApplication_ChecksAuthorityBeforeExistence`
+
+### SR-08
+- Statement: The system shall accept a decision only for an application in status Submitted and shall refuse any other transition with HTTP 409 without changing stored data.
+- Classification: System, Functional, Domain
+- Refines: UR-04
+- Source: D1, K01 state model, decision table rows 6 and 9
+- Rationale: Status changes must follow defined rules.
+- Priority: High
+- Dependencies: SR-07
+- Status: Draft (implemented)
+- Version: 0.2
+- Verification Method: T2, `Approve_ForRejectedApplication_IsRefused`, `Decisions_ForApprovedApplication_AreRefused`
+
+### SR-09
+- Statement: When authorized staff approve a Submitted application for an available, unplaced animal, the system shall in one operation set the application to Approved, set the animal to Adopted and store one placement linking the animal to the application.
+- Classification: System, Functional, Domain
+- Refines: UR-05
+- Source: K01-R4, DEC-01, Q5
+- Rationale: Staff finish a placement with one action.
+- Priority: High
+- Dependencies: SR-05, SR-08
+- Status: Draft (planned in K-06A)
+- Version: 0.2
+- Verification Method: Automated unit and integration tests in K-06A
+
+### SR-10
+- Statement: The system shall store at most one placement per animal. It shall recheck eligibility when writing, so that overlapping or repeated approvals cannot create a second placement.
+- Classification: System, Functional, Domain
+- Refines: UR-05
+- Source: D1, D3 SR-02, K01-R4
+- Rationale: An animal can only be placed once.
+- Priority: High
+- Dependencies: SR-09
+- Status: Draft (planned in K-06A)
+- Version: 0.2
+- Verification Method: T4, T5, concurrent integration test
+
+### SR-11
+- Statement: When a placement is stored, the system shall close the other Submitted applications for that animal with the reason "Closed because this animal was adopted". A rejection shall change only the rejected application.
+- Classification: System, Functional, Domain
+- Refines: UR-05
+- Source: K01-R5, DEC-02, Q6
+- Rationale: Competing applicants need a clear outcome that differs from a rejection.
+- Priority: Medium
+- Dependencies: SR-09
+- Status: Draft (rejection part implemented, closing planned in K-06A)
+- Version: 0.2
+- Verification Method: T3, T4
+
+### SR-12
+- Statement: The system shall record each status change with the new status and timestamp, and for staff decisions the reviewer ID. It shall show the reviewer ID to staff only.
+- Classification: System, Functional, Domain
+- Refines: UR-03, UR-06
+- Source: K01-R6, DEC-03, CODE
+- Rationale: Decisions must be traceable while applicant data stays private.
+- Priority: Medium
+- Dependencies: SR-05, SR-08
+- Status: Draft (implemented, previous status and reason fields still open)
+- Version: 0.2
+- Verification Method: T6, `DecisionHistory_AfterRestart_NamesTheReviewerOnlyToStaff`, `ApplicationHistory_DisplaysEventsInChronologicalOrderAfterRestart`
+
+## 6. Non-Functional Requirements
+
+The targets below are proposals for validation.
+
+### NFR-01 - Performance
+- Statement: At least 95 percent of 100 sequential catalog requests shall complete within two seconds on the agreed test environment.
+- Classification: System, Non-functional
+- Source: Team proposal
+- Rationale: Browsing should feel immediate.
+- Priority: Medium
+- Dependencies: SR-01
+- Status: Draft
+- Version: 0.2
+- Verification Method: Scripted load test
+
+### NFR-02 - Security
+- Statement: 100 percent of decision attempts without staff authority in the authorization test suite shall be refused, and none shall change stored data.
+- Classification: System, Non-functional
+- Source: D1, K01-R3
+- Rationale: Decisions must be protected.
+- Priority: High
+- Dependencies: SR-06, SR-07
+- Status: Draft
+- Version: 0.2
+- Verification Method: Automated authorization test suite
+
+### NFR-03 - Reliability
+- Statement: All successfully saved applications and decisions shall remain unchanged after ten controlled restarts.
+- Classification: System, Non-functional
+- Source: K01-R2, K01-R6
+- Rationale: Records must survive restarts and redeployments.
+- Priority: Medium
+- Dependencies: SR-05
+- Status: Draft
+- Version: 0.2
+- Verification Method: Automated restart test
+
+### NFR-04 - Data Integrity
+- Statement: In 100 repeated runs of two concurrent approvals for the same animal, exactly one approval shall succeed and at most one placement shall be stored.
+- Classification: System, Non-functional
+- Source: D1, K01-R4
+- Rationale: Concurrency must not break the single placement rule.
+- Priority: High
+- Dependencies: SR-10
+- Status: Draft
+- Version: 0.2
+- Verification Method: Automated concurrent integration test
+
+## 7. Business Rules
+
+| ID | Rule | Related requirements |
+|---|---|---|
+| BR-01 | An unavailable or adopted animal shall not receive new applications. | SR-01, SR-02 |
+| BR-02 | Only authorized staff shall approve or reject applications. | SR-06, SR-07, NFR-02 |
+| BR-03 | An animal shall have at most one finalized placement. | SR-09, SR-10, NFR-04 |
+| BR-04 | A refused operation shall not change applications, placements or history. | SR-02, SR-07, SR-08 |
+
+## 8. State Model
+
+Applications and animals have separate states. A placement links one animal to one approved application.
+
+| Event | Application | Animal | Actor and condition |
+|---|---|---|---|
+| Submit | New → Submitted | Available → Available | Applicant, valid input, available animal |
+| Reject | Submitted → Rejected | Available → Available | Authorized staff, this case only |
+| Approve and place | Submitted → Approved | Available → Adopted | Authorized staff, animal not placed |
+| Close competing cases | Other Submitted → Closed | Adopted → Adopted | System, same approval, same animal |
+
+Approved, Rejected and Closed are terminal. Any other transition is refused (SR-08). The current code has Submitted, Approved and Rejected. Closed, Adopted and placement records are planned in K-06A.
+
+## 9. Decision Table
+
+Rows are checked in order against the stored state. A refused operation changes nothing.
+
+| Priority | Condition | Result | Requirement |
+|---|---|---|---|
+| 1 | Decision without staff authority | Deny before disclosing case details | SR-07 |
+| 2 | Animal or application does not exist | Missing-record result (404) | SR-02 |
+| 3 | Submission with invalid input | Validation error | SR-03 |
+| 4 | Animal unavailable, adopted or already placed | Refuse (409) | SR-02, SR-10 |
+| 5 | Valid submission for an available animal | Create one Submitted case, return its reference | SR-04 |
+| 6 | Decision on a case outside Submitted | Refuse the transition (409) | SR-08 |
+| 7 | Authorized rejection of a Submitted case | Record rejection, keep other cases | SR-11 |
+| 8 | Authorized approval of a Submitted case | Save approval, placement, closures and history together | SR-09, SR-10, SR-11 |
+| 9 | Any other transition | Refuse the transition | SR-08 |
+
+## 10. Acceptance Tests
+
+| Test | Action | Expected result | Requirements | Status |
+|---|---|---|---|---|
+| T1 | Approve and reject as an applicant | Both refused, case and placements unchanged after reload | SR-07, NFR-02 | Covered by web and service tests |
+| T2 | Approve a rejected case | Stays Rejected, no placement | SR-08 | Covered by web and service tests |
+| T3 | Reject A while B is pending for the same animal | Only A changes, animal stays Available | SR-11 | Test missing |
+| T4 | Two authorized approvals race for one animal | One succeeds, one placement, competitor Closed, also after restart | SR-10, SR-11, NFR-04 | Planned in K-06A |
+| T5 | Retry approval after placement, race a new submission against placement | No second placement, no new pending case survives | SR-10 | Planned in K-06A |
+| T6 | Read history after a decision and restart | Staff see ordered events with reviewer and time, applicants do not see the reviewer | SR-12 | Covered except reading another applicant's case |
+
+## 11. Traceability
+
+| K-01 rule | Kickoff ID | Requirements | Owner |
+|---|---|---|---|
+| K01-R1 | | UR-01, SR-01 | Erban (K-04) |
+| K01-R2 | UR-01 | UR-02, SR-02, SR-03, SR-04, SR-05 | Erban (K-04) |
+| K01-R3 | SR-01 | UR-04, SR-06, SR-07, SR-08 | Anıl (K-05) |
+| K01-R4 | SR-02 | UR-05, SR-09, SR-10 | Efe (K-06A) |
+| K01-R5 | | SR-11 | Efe (K-06A) |
+| K01-R6 | | UR-03, UR-06, SR-12 | Ayça (K-06B) |
+
+## 12. Open Questions
+
+| ID | Question | Current assumption | Affects |
+|---|---|---|---|
+| Q4 | How does the shelter grant and revoke staff access? | Accounts from configuration | SR-06 |
+| Q5 | Does approval immediately finalize placement? | Yes (DEC-01) | SR-09 |
+| Q6 | What happens to other pending applications after placement? | Closed with a reason (DEC-02) | SR-11 |
+| Q7 | Which events can applicants see, and how is ownership checked? | Own status by reference, no ownership check yet | UR-03, SR-12 |
+| Q8 | Who may suspend or reopen an animal, and what happens to its open cases? | Not supported, transitions refused | SR-01, SR-08 |
+| Q9 | Can the same applicant apply twice for the same animal? | Allowed in the current code | SR-04 |
+
+Client answers will be recorded in the [client scenario](ClientScenario.md) and reflected here with a new version.
+
+## 13. AI Assistance
+
+AI assistance was used to compare the K-01 register with the code and tests and to draft the requirement entries. The content was checked against the sources listed in Section 2.2. AI-drafted text does not count as client feedback.
+
+## 14. Change History
+
+| Version | Date | Author | Description | Status |
+|---|---|---|---|---|
+| 0.1 | 2026-12-17 | Efe Şamil Sarıgül | Initial draft from the brief, kickoff and K-04 tests | Draft |
+| 0.2 | 2026-12-18 | Efe Şamil Sarıgül | Aligned with the K-01 register and `main` at `14fb039`: state model, decision table, acceptance tests T1–T6, implementation status | Draft |
