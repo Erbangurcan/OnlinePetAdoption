@@ -121,6 +121,11 @@ public sealed class AdoptionApplicationService
             }
 
             var current = applications[index];
+            if (decision == ApplicationStatus.Approved && IsPlacedUnsafe(current.AnimalId))
+            {
+                throw new InvalidOperationException("This animal already has a finalized placement.");
+            }
+
             var decided = current with
             {
                 Status = decision,
@@ -141,6 +146,10 @@ public sealed class AdoptionApplicationService
             return decided;
         }
     }
+
+    private bool IsPlacedUnsafe(int animalId) =>
+        applications.Exists(application =>
+            application.AnimalId == animalId && application.Status == ApplicationStatus.Approved);
 
     public IReadOnlyList<AdoptionApplication> GetAll()
     {
