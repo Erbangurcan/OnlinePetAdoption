@@ -185,7 +185,10 @@ public sealed class AdoptionWebFlowTests : IAsyncLifetime
             Assert.Equal("/staff/signin", response.Headers.Location!.AbsolutePath, ignoreCase: true);
         }
 
-        Assert.Contains("Submitted", await client.GetStringAsync(receiptPath));
+        var receipt = await client.GetStringAsync(receiptPath);
+        Assert.Contains("Submitted", receipt);
+        Assert.DoesNotContain("Approved", receipt);
+        Assert.DoesNotContain("Rejected", receipt);
     }
 
     [Fact]
@@ -220,6 +223,31 @@ public sealed class AdoptionWebFlowTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
         Assert.Contains("Approved", await client.GetStringAsync(receiptPath));
     }
+
+    [Fact]
+    public async Task DecisionHistory_AfterRestart_NamesTheReviewerOnlyToStaff()
+    {
+        var receiptPath = await SubmitAndGetReceiptPathAsync();
+        using var signIn = await SignInAsync(StaffId, AccessCode);
+        using var approval = await DecideAsync("Approve", IdFrom(receiptPath));
+
+        await StopAsync();
+        await StartAsync();
+
+        var receipt = await client.GetStringAsync(receiptPath);
+        Assert.Equal(["Submitted", "Approved"], HistoryStatuses(receipt));
+        Assert.DoesNotContain(StaffId, receipt);
+
+        using var secondSignIn = await SignInAsync(StaffId, AccessCode);
+        var staffPage = await client.GetStringAsync("/staff");
+        Assert.Equal(["Submitted", "Approved"], HistoryStatuses(staffPage));
+        Assert.Contains($"Approved by {StaffId}", staffPage);
+    }
+
+    private static string[] HistoryStatuses(string html) =>
+        Regex.Matches(html, """<time datetime="[^"]+">[^<]+</time>\s*(\w+)""")
+            .Select(match => match.Groups[1].Value)
+            .ToArray();
 
     [Theory]
     [InlineData(StaffId, "wrong-code")]

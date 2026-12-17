@@ -57,6 +57,31 @@ public class StaffReviewServiceTests
         Assert.Equal(ApplicationStatus.Submitted, service.Find(application.Id)!.Status);
     }
 
+    [Theory]
+    [InlineData(ApplicationStatus.Approved)]
+    [InlineData(ApplicationStatus.Rejected)]
+    public void Decision_ByStaff_AddsOneHistoryEntryWithTheReviewer(ApplicationStatus decision)
+    {
+        var application = service.Submit(AvailableAnimal, "applicant-001");
+
+        if (decision == ApplicationStatus.Approved)
+        {
+            service.Approve(application.Id, Staff);
+        }
+        else
+        {
+            service.Reject(application.Id, Staff);
+        }
+
+        Assert.Throws<InvalidOperationException>(() => service.Approve(application.Id, Staff));
+        Assert.Throws<UnauthorizedAccessException>(() => service.Approve(application.Id, Applicant));
+
+        var history = service.Find(application.Id)!.History;
+        Assert.Equal([ApplicationStatus.Submitted, decision], history.Select(entry => entry.Status));
+        Assert.Equal([null, Staff.Id], history.Select(entry => entry.ReviewerId));
+        Assert.True(history[1].Timestamp >= history[0].Timestamp);
+    }
+
     [Fact]
     public void Decisions_ForApprovedApplication_AreRefused()
     {
