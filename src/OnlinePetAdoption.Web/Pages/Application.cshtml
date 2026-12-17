@@ -5,15 +5,51 @@
 }
 
 <section class="form-page" aria-labelledby="receipt-title">
-    <a class="back-link" asp-page="/Index">← All animals</a>
+    <a class="back-link" asp-page="/Index">
+        &larr; All animals
+    </a>
+
     <div class="panel">
-        <h1 id="receipt-title">Application for @Model.AnimalName</h1>
+        <h1 id="receipt-title">
+            Application for @Model.AnimalName
+        </h1>
+
         <dl class="receipt-details">
             <dt>Status</dt>
-            <dd><span class="status @(Model.Application.Status == ApplicationStatus.Rejected ? "status-closed" : "status-available")">@Model.Application.Status</span></dd>
+            <dd>
+                <span class="status @(Model.Application.Status == ApplicationStatus.Rejected ? "status-closed" : "status-available")">
+                    @Model.Application.Status
+                </span>
+            </dd>
+
             <dt>Application reference</dt>
-            <dd><code>@Model.Application.Id</code></dd>
+            <dd>
+                <code>@Model.Application.Id</code>
+            </dd>
         </dl>
-        <p>Keep this page address to check your application status.</p>
+
+        <h2>Application history</h2>
+
+        @if (Model.Application.History.Count == 0)
+        {
+            <p>No history available.</p>
+        }
+        else
+        {
+            <ol class="application-history">
+                @foreach (var entry in Model.Application.History
+                    .OrderBy(entry => entry.Timestamp))
+                {
+                    <li>
+                        <time datetime="@entry.Timestamp.UtcDateTime.ToString("O")">@entry.Timestamp.UtcDateTime.ToString("dd MMM yyyy HH:mm:ss") UTC</time>
+                        @entry.Status
+                    </li>
+                }
+            </ol>
+        }
+
+        <p>
+            Keep this page address to check your application status.
+        </p>
     </div>
 </section>
