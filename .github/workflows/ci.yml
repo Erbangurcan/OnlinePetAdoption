@@ -8,7 +8,7 @@ on:
 
 permissions:
   contents: read
-
+  actions: read
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -95,3 +95,86 @@ jobs:
         with:
           name: online-pet-adoption-${{ github.sha }}
           path: release/online-pet-adoption.tar.gz
+      - name: Download previous successful package
+        if: github.event_name == 'pull_request' && github.head_ref == 'feature/K-08-release-deployment'
+        uses: actions/download-artifact@v4
+        with:
+          pattern: online-pet-adoption-*
+          merge-multiple: true
+          path: rollback
+          github-token: ${{ github.token }}
+          run-id: 50176590184
+      - name: Rehearse rollback
+        if: github.event_name == 'pull_request' && github.head_ref == 'feature/K-08-release-deployment'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          previous=$(docker load -i rollback/online-pet-adoption.tar.gz \
+            | sed -n 's/^Loaded image: //p')
+
+          current="online-pet-adoption:$GITHUB_SHA"
+
+          test -n "$previous"
+          test "$previous" != "$current"
+
+          echo "Previous image: $previous"
+          echo "Current image: $current"
+
+          docker volume create adoption-rollback-data
+
+          trap 'docker rm -f adoption-rollback 2>/dev/null || true; docker volume rm adoption-rollback-data 2>/dev/null || true' EXIT
+
+          docker run --rm \
+            -v adoption-rollback-data:/app/App_Data \
+            --entrypoint sh "$previous" \
+            -c 'echo "[{\"Id\":\"11111111-1111-1111-1111-111111111111\",\"AnimalId\":1,\"ApplicantId\":\"rollback-test\",\"Status\":0,\"History\":[]}]" > /app/App_Data/applications.json'
+
+          check_app() {
+            for attempt in {1..20}; do
+              if [ "$(curl -fsS --max-time 2 http://127.0.0.1:8080/health 2>/dev/null)" = "Healthy" ]; then
+                receipt=$(curl -fsS http://127.0.0.1:8080/applications/11111111-1111-1111-1111-111111111111)
+                echo "$receipt" | grep -q "Submitted"
+                return 0
+              fi
+              sleep 1
+            done
+            return 1
+          }
+
+          docker run -d --name adoption-rollback \
+            -v adoption-rollback-data:/app/App_Data \
+            -p 127.0.0.1:8080:8080 "$previous"
+
+          check_app
+          echo "Previous version verified."
+          docker rm -f adoption-rollback
+
+          docker run -d --name adoption-rollback \
+            -v adoption-rollback-data:/app/App_Data \
+            -p 127.0.0.1:8080:8080 "$current"
+
+          check_app
+          echo "New version verified."
+          docker rm -f adoption-rollback
+
+          docker run -d --name adoption-rollback \
+            -v adoption-rollback-data:/app/App_Data \
+            -e ASPNETCORE_URLS=http://+:9090 \
+            -p 127.0.0.1:8080:8080 "$current"
+
+          if curl -fsS --retry 3 --retry-connrefused \
+            --retry-delay 1 http://127.0.0.1:8080/health; then
+            echo "Expected deployment failure did not occur."
+            exit 1
+          fi
+
+          echo "Deployment failure detected."
+          docker rm -f adoption-rollback
+
+          docker run -d --name adoption-rollback \
+            -v adoption-rollback-data:/app/App_Data \
+            -p 127.0.0.1:8080:8080 "$previous"
+
+          check_app
+          echo "Rollback successful. Previous version restored and application data preserved."
