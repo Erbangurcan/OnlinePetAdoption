@@ -59,6 +59,25 @@ public sealed class AdoptionWebFlowTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ApplicationHistory_ShowsOneDatedSubmissionAfterRestart()
+    {
+        using var response = await SubmitAsync(animalId: 1);
+        var path = Assert.IsType<Uri>(response.Headers.Location);
+        var before = await client.GetStringAsync(path);
+
+        await StopAsync();
+        await StartAsync();
+
+        var after = await client.GetStringAsync(path);
+        Assert.Contains("Application history", after);
+        var entry = Assert.Single(Regex.Matches(after,
+            """<time datetime="([^"]+)">[^<]+</time>\s*Submitted""").Cast<Match>());
+        Assert.True(DateTimeOffset.TryParse(entry.Groups[1].Value, out _));
+        Assert.Contains(entry.Value, before);
+        Assert.DoesNotContain("applicant-web-test", after);
+    }
+
+    [Fact]
     public async Task SubmitUnavailableApplication_RejectsWithoutSaving()
     {
         using var response = await SubmitAsync(animalId: 2);
