@@ -7,6 +7,8 @@ public class StaffReviewServiceTests
     private static readonly AdoptionAnimal AvailableAnimal = new(Id: 1, IsAvailable: true);
     private static readonly Reviewer Applicant = new("applicant-001", IsStaff: false);
 
+    private static readonly Reviewer Staff = new("staff001", IsStaff: true);
+
     private readonly AdoptionApplicationService service = new();
 
     [Fact]
@@ -18,5 +20,17 @@ public class StaffReviewServiceTests
             () => service.Approve(application.Id, Applicant));
 
         Assert.Equal(ApplicationStatus.Submitted, service.Find(application.Id)!.Status);
+    }
+
+    [Fact]
+    public void Reject_ByStaff_ChangesSubmittedApplicationToRejected()
+    {
+        var application = service.Submit(AvailableAnimal, "applicant-001");
+        var other = service.Submit(AvailableAnimal, "applicant-002");
+
+        service.Reject(application.Id, Staff);
+
+        Assert.Equal(ApplicationStatus.Rejected, service.Find(application.Id)!.Status);
+        Assert.Equal(ApplicationStatus.Submitted, service.Find(other.Id)!.Status);
     }
 }
