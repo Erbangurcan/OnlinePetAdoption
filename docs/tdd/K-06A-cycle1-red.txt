@@ -1,0 +1,8 @@
+Command: dotnet test tests/OnlinePetAdoption.Tests/OnlinePetAdoption.Tests.csproj
+started Cum 18.12.2026  1:03:02,16 
+[xUnit.net 00:00:00.20]     OnlinePetAdoption.Tests.PlacementServiceTests.Approve_SecondApplicationForPlacedAnimal_IsRefusedAndStaysSubmitted [FAIL]
+  Başarısız OnlinePetAdoption.Tests.PlacementServiceTests.Approve_SecondApplicationForPlacedAnimal_IsRefusedAndStaysSubmitted [7 ms]
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+Başarısız! - Başarısız:     1, Başarılı:    23, Atlanan:     0, Toplam:    24, Süre: 1 s - OnlinePetAdoption.Tests.dll (net10.0)
+exitcode 1 
