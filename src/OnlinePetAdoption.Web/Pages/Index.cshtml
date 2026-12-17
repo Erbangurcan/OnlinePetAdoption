@@ -1,4 +1,5 @@
 @page
+@inject AdoptionApplicationService Applications
 @{
     ViewData["Title"] = "Animals";
 }
@@ -11,16 +12,18 @@
 <div class="animal-grid">
     @foreach (var animal in ShelterCatalog.Animals)
     {
+        var adopted = Applications.IsPlaced(animal.Id);
+        var open = animal.IsAvailable && !adopted;
         <article class="animal-card">
             <div class="animal-meta">
                 <span>@animal.Species</span>
-                <span class="status @(animal.IsAvailable ? "status-available" : "status-closed")">
-                    @(animal.IsAvailable ? "Available" : "Unavailable")
+                <span class="status @(open ? "status-available" : "status-closed")">
+                    @(adopted ? "Adopted" : animal.IsAvailable ? "Available" : "Unavailable")
                 </span>
             </div>
             <h2>@animal.Name</h2>
             <p>@animal.Description</p>
-            @if (animal.IsAvailable)
+            @if (open)
             {
                 <a class="button" asp-page="/Apply" asp-route-animalId="@animal.Id">Apply for @animal.Name</a>
             }

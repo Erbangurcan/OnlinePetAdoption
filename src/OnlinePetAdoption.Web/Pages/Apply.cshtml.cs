@@ -45,7 +45,7 @@ public sealed class ApplyModel(AdoptionApplicationService service) : PageModel
             var application = service.Submit(new AdoptionAnimal(animal.Id, animal.IsAvailable), ApplicantId.Trim());
             return RedirectToPage("/Application", new { id = application.Id });
         }
-        catch (InvalidOperationException) when (!animal.IsAvailable)
+        catch (InvalidOperationException)
         {
             Response.StatusCode = StatusCodes.Status409Conflict;
             return Page();
