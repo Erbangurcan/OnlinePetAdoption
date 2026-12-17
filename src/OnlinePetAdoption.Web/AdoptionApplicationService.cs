@@ -85,6 +85,12 @@ public sealed class AdoptionApplicationService
 
         lock (gate)
         {
+            if (IsPlacedUnsafe(animal.Id))
+            {
+                throw new InvalidOperationException(
+                    "This animal has already been adopted.");
+            }
+
             if (storagePath is not null)
             {
                 Save(storagePath, [.. applications, application]);
@@ -186,6 +192,14 @@ public sealed class AdoptionApplicationService
                         "Closed because this animal was adopted.")
                 ]
             };
+        }
+    }
+
+    public bool IsPlaced(int animalId)
+    {
+        lock (gate)
+        {
+            return IsPlacedUnsafe(animalId);
         }
     }
 
