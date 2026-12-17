@@ -39,4 +39,17 @@ public class PlacementServiceTests
         Assert.Equal("Closed because this animal was adopted.", closed.History[^1].Reason);
         Assert.Equal(ApplicationStatus.Submitted, service.Find(unrelated.Id)!.Status);
     }
+
+    [Fact]
+    public void Submit_ForPlacedAnimal_IsRefusedWithoutSaving()
+    {
+        var approved = service.Submit(Hazel, "applicant-001");
+        service.Approve(approved.Id, Staff);
+        var countBefore = service.GetAll().Count;
+
+        Assert.Throws<InvalidOperationException>(() => service.Submit(Hazel, "applicant-004"));
+
+        Assert.Equal(countBefore, service.GetAll().Count);
+        Assert.True(service.IsPlaced(Hazel.Id));
+    }
 }
