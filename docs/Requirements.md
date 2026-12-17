@@ -5,7 +5,7 @@
 - Project: Online Pet Adoption Site (Topic 16)
 - Methodology: Kanban
 - Work item: K-03 - Validate the first requirements baseline
-- Version: 0.2
+- Version: 0.3
 - Status: Draft. Client validation and independent review are pending.
 - Prepared by: Efe Şamil Sarıgül
 - Baseline revision of the code: `main` at `14fb039`
@@ -355,18 +355,56 @@ Rows are checked in order against the stored state. A refused operation changes 
 | 8 | Authorized approval of a Submitted case | Save approval, placement, closures and history together | SR-09, SR-10, SR-11 |
 | 9 | Any other transition | Refuse the transition | SR-08 |
 
-## 10. Acceptance Tests
+## 10. Form-Based Specifications
+
+### FS-01 Submit Application
+
+| Field | Specification |
+|---|---|
+| Function | Submit an adoption application |
+| Description | An applicant applies for one animal and receives a reference. |
+| Inputs | Animal ID (route), applicant ID (form, 1 to 64 characters) |
+| Source | Applicant through the application form |
+| Outputs | Application reference and receipt page, or an error result |
+| Destination | Application store, applicant's browser |
+| Action | Find the animal. Validate the applicant ID. Recheck availability and placement when saving. Store one application with status Submitted and one history entry. |
+| Requires | The animal exists, is available and has no placement. |
+| Pre-condition | No application is created by a refused request. |
+| Post-condition | Exactly one new application with status Submitted. The stored count increases by one. |
+| Side effects | None on other applications or the animal. |
+| Errors | Unknown animal: 404. Blank or too long ID: validation error. Unavailable or placed animal: 409. Nothing is stored in any error case. |
+| Requirements | SR-02, SR-03, SR-04, SR-05 |
+
+### FS-02 Approve and Place
+
+| Field | Specification |
+|---|---|
+| Function | Approve an application and finalize the placement |
+| Description | Authorized staff approve one Submitted application. The animal is placed with that applicant. |
+| Inputs | Application ID, signed-in reviewer |
+| Source | Staff review page |
+| Outputs | Updated application list, or an error result |
+| Destination | Application store, staff page, applicant receipt |
+| Action | Check staff authority first. Find the application. Check that it is Submitted and that its animal has no placement. In one save: set Approved, store the placement, close the other Submitted applications for the animal and add history entries with reviewer and time. |
+| Requires | Reviewer has the Staff role. Application exists and is Submitted. Animal has no placement. |
+| Pre-condition | At most one placement exists for each animal. |
+| Post-condition | The application is Approved. The animal is Adopted with exactly one placement. Other Submitted applications for the animal are Closed with a reason. Applications for other animals are unchanged. |
+| Side effects | New applications for the animal are refused from now on. |
+| Errors | No staff authority: refused before any case detail is read. Unknown application: 404. Not Submitted or animal already placed: 409. Nothing is changed in any error case. |
+| Requirements | SR-07, SR-08, SR-09, SR-10, SR-11, SR-12 |
+
+## 11. Acceptance Tests
 
 | Test | Action | Expected result | Requirements | Status |
 |---|---|---|---|---|
 | T1 | Approve and reject as an applicant | Both refused, case and placements unchanged after reload | SR-07, NFR-02 | Covered by web and service tests |
 | T2 | Approve a rejected case | Stays Rejected, no placement | SR-08 | Covered by web and service tests |
-| T3 | Reject A while B is pending for the same animal | Only A changes, animal stays Available | SR-11 | Test missing |
+| T3 | Reject A while B is pending for the same animal | Only A changes, animal stays Available | SR-11 | Covered by `Reject_ByStaff_ChangesSubmittedApplicationToRejected` |
 | T4 | Two authorized approvals race for one animal | One succeeds, one placement, competitor Closed, also after restart | SR-10, SR-11, NFR-04 | Planned in K-06A |
 | T5 | Retry approval after placement, race a new submission against placement | No second placement, no new pending case survives | SR-10 | Planned in K-06A |
 | T6 | Read history after a decision and restart | Staff see ordered events with reviewer and time, applicants do not see the reviewer | SR-12 | Covered except reading another applicant's case |
 
-## 11. Traceability
+## 12. Traceability
 
 | K-01 rule | Kickoff ID | Requirements | Owner |
 |---|---|---|---|
@@ -377,7 +415,7 @@ Rows are checked in order against the stored state. A refused operation changes 
 | K01-R5 | | SR-11 | Efe (K-06A) |
 | K01-R6 | | UR-03, UR-06, SR-12 | Ayça (K-06B) |
 
-## 12. Open Questions
+## 13. Open Questions
 
 | ID | Question | Current assumption | Affects |
 |---|---|---|---|
@@ -388,15 +426,18 @@ Rows are checked in order against the stored state. A refused operation changes 
 | Q8 | Who may suspend or reopen an animal, and what happens to its open cases? | Not supported, transitions refused | SR-01, SR-08 |
 | Q9 | Can the same applicant apply twice for the same animal? | Allowed in the current code | SR-04 |
 
+Models are in [Models.md](Models.md).
+
 Client answers will be recorded in the [client scenario](ClientScenario.md) and reflected here with a new version.
 
-## 13. AI Assistance
+## 14. AI Assistance
 
 AI assistance was used to compare the K-01 register with the code and tests and to draft the requirement entries. The content was checked against the sources listed in Section 2.2. AI-drafted text does not count as client feedback.
 
-## 14. Change History
+## 15. Change History
 
 | Version | Date | Author | Description | Status |
 |---|---|---|---|---|
 | 0.1 | 2026-12-17 | Efe Şamil Sarıgül | Initial draft from the brief, kickoff and K-04 tests | Draft |
 | 0.2 | 2026-12-18 | Efe Şamil Sarıgül | Aligned with the K-01 register and `main` at `14fb039`: state model, decision table, acceptance tests T1–T6, implementation status | Draft |
+| 0.3 | 2026-12-18 | Efe Şamil Sarıgül | Added form-based specifications FS-01 and FS-02 and linked the models | Draft |
