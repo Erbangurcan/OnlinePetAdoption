@@ -85,6 +85,11 @@ public sealed class AdoptionApplicationService
         lock (gate)
         {
             var index = applications.FindIndex(application => application.Id == id);
+            if (applications[index].Status != ApplicationStatus.Submitted)
+            {
+                throw new InvalidOperationException("Only a submitted application can be reviewed.");
+            }
+
             var decided = applications[index] with { Status = decision };
             applications[index] = decided;
             return decided;
