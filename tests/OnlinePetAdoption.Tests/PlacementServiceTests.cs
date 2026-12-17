@@ -52,4 +52,62 @@ public class PlacementServiceTests
         Assert.Equal(countBefore, service.GetAll().Count);
         Assert.True(service.IsPlaced(Hazel.Id));
     }
+
+    [Fact]
+    public void ConcurrentApprovals_ForTheSameAnimal_CreateExactlyOnePlacement()
+    {
+        for (var run = 0; run < 100; run++)
+        {
+            var store = new AdoptionApplicationService();
+            var first = store.Submit(Hazel, "applicant-001");
+            var second = store.Submit(Hazel, "applicant-002");
+            using var start = new Barrier(2);
+
+            var results = new[] { first.Id, second.Id }
+                .Select(id => Task.Run(() =>
+                {
+                    start.SignalAndWait();
+                    try
+                    {
+                        store.Approve(id, Staff);
+                        return true;
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        return false;
+                    }
+                }))
+                .ToArray();
+            Task.WaitAll(results);
+
+            Assert.Equal(1, results.Count(result => result.Result));
+            Assert.Single(store.GetForAnimal(Hazel.Id), application => application.Status == ApplicationStatus.Approved);
+            Assert.Single(store.GetForAnimal(Hazel.Id), application => application.Status == ApplicationStatus.Closed);
+        }
+    }
+
+    [Fact]
+    public void Placement_AfterRestart_StillBlocksNewApplicationsAndApprovals()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"placement-test-{Guid.NewGuid():N}.json");
+        try
+        {
+            var before = new AdoptionApplicationService(path);
+            var approved = before.Submit(Hazel, "applicant-001");
+            var competing = before.Submit(Hazel, "applicant-002");
+            before.Approve(approved.Id, Staff);
+
+            var after = new AdoptionApplicationService(path);
+
+            Assert.True(after.IsPlaced(Hazel.Id));
+            Assert.Throws<InvalidOperationException>(() => after.Submit(Hazel, "applicant-003"));
+            Assert.Throws<InvalidOperationException>(() => after.Approve(competing.Id, Staff));
+            Assert.Equal(ApplicationStatus.Closed, after.Find(competing.Id)!.Status);
+            Assert.Equal(2, after.GetAll().Count);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
 }
