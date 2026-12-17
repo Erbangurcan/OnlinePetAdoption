@@ -33,4 +33,16 @@ public class StaffReviewServiceTests
         Assert.Equal(ApplicationStatus.Rejected, service.Find(application.Id)!.Status);
         Assert.Equal(ApplicationStatus.Submitted, service.Find(other.Id)!.Status);
     }
+
+    [Fact]
+    public void Approve_ForRejectedApplication_IsRefused()
+    {
+        var application = service.Submit(AvailableAnimal, "applicant-001");
+        service.Reject(application.Id, Staff);
+
+        Assert.Throws<InvalidOperationException>(
+            () => service.Approve(application.Id, Staff));
+
+        Assert.Equal(ApplicationStatus.Rejected, service.Find(application.Id)!.Status);
+    }
 }
