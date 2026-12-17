@@ -1,0 +1,7 @@
+Command: dotnet test tests/OnlinePetAdoption.Tests/OnlinePetAdoption.Tests.csproj
+started Cum 18.12.2026  1:05:23,11 
+[xUnit.net 00:00:01.41]     OnlinePetAdoption.Tests.AdoptionWebFlowTests.Catalog_AfterPlacement_ShowsAdoptedAndRefusesNewApplicationsAfterRestart [FAIL]
+  Başarısız OnlinePetAdoption.Tests.AdoptionWebFlowTests.Catalog_AfterPlacement_ShowsAdoptedAndRefusesNewApplicationsAfterRestart [85 ms]
+   Assert.DoesNotContain() Failure: Sub-string found
+Başarısız! - Başarısız:     1, Başarılı:    26, Atlanan:     0, Toplam:    27, Süre: 1 s - OnlinePetAdoption.Tests.dll (net10.0)
+exitcode 1 

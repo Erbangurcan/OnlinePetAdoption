@@ -244,6 +244,34 @@ public sealed class AdoptionWebFlowTests : IAsyncLifetime
         Assert.Contains($"Approved by {StaffId}", staffPage);
     }
 
+    [Fact]
+    public async Task Catalog_AfterPlacement_ShowsAdoptedAndRefusesNewApplicationsAfterRestart()
+    {
+        var receiptPath = await SubmitAndGetReceiptPathAsync();
+        using var signIn = await SignInAsync(StaffId, AccessCode);
+        using var approval = await DecideAsync("Approve", IdFrom(receiptPath));
+        Assert.Equal(HttpStatusCode.Redirect, approval.StatusCode);
+
+        await StopAsync();
+        await StartAsync();
+
+        var catalog = await client.GetStringAsync("/");
+        Assert.DoesNotContain("/animals/1/apply", catalog);
+        Assert.Contains("Adopted", catalog);
+
+        var countBefore = ApplicationCount();
+        using var submission = await SubmitAsync(animalId: 1);
+        Assert.Equal(HttpStatusCode.Conflict, submission.StatusCode);
+        Assert.Equal(countBefore, ApplicationCount());
+    }
+
+    private int ApplicationCount()
+    {
+        using var file = File.OpenRead(StoragePath);
+        using var document = JsonDocument.Parse(file);
+        return document.RootElement.GetArrayLength();
+    }
+
     private static string[] HistoryStatuses(string html) =>
         Regex.Matches(html, """<time datetime="[^"]+">[^<]+</time>\s*(\w+)""")
             .Select(match => match.Groups[1].Value)
