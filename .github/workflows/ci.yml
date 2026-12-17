@@ -56,3 +56,42 @@ jobs:
 
           cat smoke-test.log
           exit 1
+
+      - name: Build versioned Docker image
+        run: |
+          docker build \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            -t "online-pet-adoption:$GITHUB_SHA" .
+
+      - name: Deploy to test environment
+        run: |
+          docker run -d --rm \
+            --name pet-adoption-test \
+            -p 127.0.0.1:8080:8080 \
+            "online-pet-adoption:$GITHUB_SHA"
+
+          trap 'docker stop pet-adoption-test || true' EXIT
+
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8080/health; then
+              curl --fail --silent http://127.0.0.1:8080/ > /dev/null
+              echo "Container deployment and health check passed."
+              exit 0
+            fi
+            sleep 2
+          done
+
+          docker logs pet-adoption-test
+          exit 1
+
+      - name: Package Docker image
+        run: |
+          mkdir -p release
+          docker save "online-pet-adoption:$GITHUB_SHA" \
+            | gzip > release/online-pet-adoption.tar.gz
+
+      - name: Upload versioned package
+        uses: actions/upload-artifact@v4
+        with:
+          name: online-pet-adoption-${{ github.sha }}
+          path: release/online-pet-adoption.tar.gz
