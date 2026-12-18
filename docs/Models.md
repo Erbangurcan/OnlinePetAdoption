@@ -1,11 +1,11 @@
 # System Models
 
 - Work item: K-03
-- Version: 0.1 (Draft)
+- Version: 0.2 (Draft)
 - Related: [Requirements](Requirements.md)
-- Code baseline: `main` at `14fb039`
+- Code baseline: `main` at `c7f8826`
 
-Elements marked *planned* are not implemented yet. They belong to K-06A (SR-09, SR-10, SR-11). In the K-06A design a placement is the single Approved application of an animal, so `Placement` is a logical link rather than a stored record.
+K-06A (SR-09, SR-10, SR-11) is implemented. A placement is the single Approved application of an animal, so `Placement` is a logical link rather than a stored record.
 
 ## 1. Use Case Diagram
 
@@ -77,10 +77,10 @@ classDiagram
         Submitted
         Approved
         Rejected
-        Closed (planned)
+        Closed
     }
     class Placement {
-        <<planned>>
+        <<logical>>
         +int AnimalId
         +Guid ApplicationId
         +DateTimeOffset FinalizedAt
@@ -170,10 +170,10 @@ stateDiagram-v2
     [*] --> Submitted : Submit [animal available, valid input]
     Submitted --> Approved : Approve [staff, animal not placed]
     Submitted --> Rejected : Reject [staff]
-    Submitted --> Closed : Another case approved for the same animal (planned)
+    Submitted --> Closed : Another case approved for the same animal
     Approved --> [*]
     Rejected --> [*]
     Closed --> [*]
 ```
 
-Any transition that is not shown is refused and leaves the stored data unchanged (SR-08). The animal moves from Available to Adopted when an application is approved (planned in K-06A).
+Any transition that is not shown is refused and leaves the stored data unchanged (SR-08). The animal is shown as Adopted once one of its applications is approved (K-06A).

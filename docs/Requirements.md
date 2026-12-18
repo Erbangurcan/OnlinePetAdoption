@@ -5,10 +5,10 @@
 - Project: Online Pet Adoption Site (Topic 16)
 - Methodology: Kanban
 - Work item: K-03 - Validate the first requirements baseline
-- Version: 0.3
+- Version: 0.4
 - Status: Draft. Client validation and independent review are pending.
 - Prepared by: Efe Şamil Sarıgül
-- Baseline revision of the code: `main` at `14fb039`
+- Baseline revision of the code: `main` at `c7f8826`
 
 ## 2. Introduction
 
@@ -27,7 +27,8 @@ Out of scope: automated applicant scoring, external identity verification, payme
 | D1 | Course brief, Topic 16 |
 | D3 | [Kickoff](OnlinePetAdoption_Kickoff.md) |
 | K-01 | [Requirements and decision register](RequirementsDecisions.md), [stakeholder analysis](StakeholderAnalysis.md), [document analysis](DocumentAnalysis.md) |
-| CODE | Implementation and tests on `main` at `14fb039` |
+| CODE | Implementation and tests on `main` at `c7f8826` |
+| SCN | Walkthroughs A, B and C in the [client scenario](ClientScenario.md) |
 
 The client interview and the independent review are still pending in K-01. No requirement in this version cites client feedback. Every requirement stays Draft until it is validated.
 
@@ -108,8 +109,8 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Rationale: An animal can be placed with only one adopter.
 - Priority: High
 - Dependencies: UR-04
-- Status: Draft
-- Version: 0.2
+- Status: Draft (implemented)
+- Version: 0.4
 - Verification Method: Acceptance tests T4 and T5
 
 ### UR-06
@@ -229,9 +230,9 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Rationale: Staff finish a placement with one action.
 - Priority: High
 - Dependencies: SR-05, SR-08
-- Status: Draft (planned in K-06A)
-- Version: 0.2
-- Verification Method: Automated unit and integration tests in K-06A
+- Status: Draft (implemented in K-06A, the placement is the single Approved application)
+- Version: 0.4
+- Verification Method: `Approve_SecondApplicationForPlacedAnimal_IsRefusedAndStaysSubmitted`, `Catalog_AfterPlacement_ShowsAdoptedAndRefusesNewApplicationsAfterRestart`
 
 ### SR-10
 - Statement: The system shall store at most one placement per animal. It shall recheck eligibility when writing, so that overlapping or repeated approvals cannot create a second placement.
@@ -241,9 +242,9 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Rationale: An animal can only be placed once.
 - Priority: High
 - Dependencies: SR-09
-- Status: Draft (planned in K-06A)
-- Version: 0.2
-- Verification Method: T4, T5, concurrent integration test
+- Status: Draft (implemented in K-06A)
+- Version: 0.4
+- Verification Method: T4, T5, `ConcurrentApprovals_ForTheSameAnimal_CreateExactlyOnePlacement`, `Submit_ForPlacedAnimal_IsRefusedWithoutSaving`, `Placement_AfterRestart_StillBlocksNewApplicationsAndApprovals`
 
 ### SR-11
 - Statement: When a placement is stored, the system shall close the other Submitted applications for that animal with the reason "Closed because this animal was adopted". A rejection shall change only the rejected application.
@@ -253,9 +254,9 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Rationale: Competing applicants need a clear outcome that differs from a rejection.
 - Priority: Medium
 - Dependencies: SR-09
-- Status: Draft (rejection part implemented, closing planned in K-06A)
-- Version: 0.2
-- Verification Method: T3, T4
+- Status: Draft (implemented in K-06A)
+- Version: 0.4
+- Verification Method: T3, T4, `Approve_ClosesOtherSubmittedApplicationsForTheSameAnimalOnly`, `Reject_ByStaff_ChangesSubmittedApplicationToRejected`
 
 ### SR-12
 - Statement: The system shall record each status change with the new status and timestamp, and for staff decisions the reviewer ID. It shall show the reviewer ID to staff only.
@@ -313,8 +314,8 @@ The targets below are proposals for validation.
 - Rationale: Concurrency must not break the single placement rule.
 - Priority: High
 - Dependencies: SR-10
-- Status: Draft
-- Version: 0.2
+- Status: Draft (verified by `ConcurrentApprovals_ForTheSameAnimal_CreateExactlyOnePlacement`)
+- Version: 0.4
 - Verification Method: Automated concurrent integration test
 
 ## 7. Business Rules
@@ -337,7 +338,7 @@ Applications and animals have separate states. A placement links one animal to o
 | Approve and place | Submitted → Approved | Available → Adopted | Authorized staff, animal not placed |
 | Close competing cases | Other Submitted → Closed | Adopted → Adopted | System, same approval, same animal |
 
-Approved, Rejected and Closed are terminal. Any other transition is refused (SR-08). The current code has Submitted, Approved and Rejected. Closed, Adopted and placement records are planned in K-06A.
+Approved, Rejected and Closed are terminal. Any other transition is refused (SR-08). All four application states are implemented. Adopted is derived from the single Approved application of the animal (K-06A).
 
 ## 9. Decision Table
 
@@ -400,8 +401,8 @@ Rows are checked in order against the stored state. A refused operation changes 
 | T1 | Approve and reject as an applicant | Both refused, case and placements unchanged after reload | SR-07, NFR-02 | Covered by web and service tests |
 | T2 | Approve a rejected case | Stays Rejected, no placement | SR-08 | Covered by web and service tests |
 | T3 | Reject A while B is pending for the same animal | Only A changes, animal stays Available | SR-11 | Covered by `Reject_ByStaff_ChangesSubmittedApplicationToRejected` |
-| T4 | Two authorized approvals race for one animal | One succeeds, one placement, competitor Closed, also after restart | SR-10, SR-11, NFR-04 | Planned in K-06A |
-| T5 | Retry approval after placement, race a new submission against placement | No second placement, no new pending case survives | SR-10 | Planned in K-06A |
+| T4 | Two authorized approvals race for one animal | One succeeds, one placement, competitor Closed, also after restart | SR-10, SR-11, NFR-04 | Covered by service tests (100 concurrent runs) and the restart test |
+| T5 | Retry approval after placement, race a new submission against placement | No second placement, no new pending case survives | SR-10 | Covered by service tests and the web restart test |
 | T6 | Read history after a decision and restart | Staff see ordered events with reviewer and time, applicants do not see the reviewer | SR-12 | Covered except reading another applicant's case |
 
 ## 12. Traceability
@@ -414,6 +415,26 @@ Rows are checked in order against the stored state. A refused operation changes 
 | K01-R4 | SR-02 | UR-05, SR-09, SR-10 | Efe (K-06A) |
 | K01-R5 | | SR-11 | Efe (K-06A) |
 | K01-R6 | | UR-03, UR-06, SR-12 | Ayça (K-06B) |
+
+### 12.1 Requirement to Scenario and Test
+
+Scenarios are the walkthroughs in the [client scenario](ClientScenario.md). Tests are in `tests/OnlinePetAdoption.Tests`.
+
+| Requirement | Scenario | Test |
+|---|---|---|
+| UR-01, SR-01 | A step 1, B step 1 | `Catalog_ListsAnimalsAndLinksOnlyAvailableAnimalsToApplicationForms` |
+| UR-02, SR-02 | B steps 2–3 | `Submit_ForUnavailableAnimal_RejectsWithoutSaving`, `SubmitUnavailableApplication_RejectsWithoutSaving` |
+| SR-03 | A expected outcome (blank ID) | Missing |
+| SR-04 | A step 2 | `Submit_ForAvailableAnimal_SavesApplicationAsSubmitted` |
+| UR-03, SR-05, NFR-03 | A steps 2–3 (restart) | `SubmitAvailableApplication_CanReadSubmittedReceiptAfterRestart` |
+| SR-06 | C (authorized reviewers) | `SignIn_WithInvalidCredentials_DoesNotOpenStaffPages` |
+| UR-04, SR-07, NFR-02 | C step 1 | `Decision_ByApplicant_IsRefusedWithoutDisclosingTheCase`, `Approve_ByNonStaff_IsRefusedAndLeavesApplicationSubmitted` |
+| SR-08 | C step 3 (retry) | `Approve_AfterRejection_ReturnsConflictAndStaysRejectedAfterRestart`, `Decisions_ForApprovedApplication_AreRefused` |
+| UR-05, SR-09 | C step 2 | `Approve_SecondApplicationForPlacedAnimal_IsRefusedAndStaysSubmitted`, `Catalog_AfterPlacement_ShowsAdoptedAndRefusesNewApplicationsAfterRestart` |
+| SR-10, NFR-04 | C steps 2–3 | `ConcurrentApprovals_ForTheSameAnimal_CreateExactlyOnePlacement`, `Placement_AfterRestart_StillBlocksNewApplicationsAndApprovals` |
+| SR-11 | C steps 2 and 4 | `Approve_ClosesOtherSubmittedApplicationsForTheSameAnimalOnly`, `Reject_ByStaff_ChangesSubmittedApplicationToRejected` |
+| UR-06, SR-12 | None yet (T6) | `DecisionHistory_AfterRestart_NamesTheReviewerOnlyToStaff`, `ApplicationHistory_DisplaysEventsInChronologicalOrderAfterRestart` |
+| NFR-01 | None | Missing |
 
 ## 13. Open Questions
 
@@ -441,3 +462,4 @@ AI assistance was used to compare the K-01 register with the code and tests and 
 | 0.1 | 2026-12-17 | Efe Şamil Sarıgül | Initial draft from the brief, kickoff and K-04 tests | Draft |
 | 0.2 | 2026-12-18 | Efe Şamil Sarıgül | Aligned with the K-01 register and `main` at `14fb039`: state model, decision table, acceptance tests T1–T6, implementation status | Draft |
 | 0.3 | 2026-12-18 | Efe Şamil Sarıgül | Added form-based specifications FS-01 and FS-02 and linked the models | Draft |
+| 0.4 | 2026-12-18 | Efe Şamil Sarıgül | Linked each requirement to its scenario and test, updated status after K-06A was merged (`c7f8826`) | Draft |
