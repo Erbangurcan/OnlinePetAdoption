@@ -33,9 +33,9 @@ public sealed class IndexModel(AdoptionApplicationService service) : PageModel
         {
             return NotFound();
         }
-        catch (InvalidOperationException)
+        catch (InvalidOperationException exception)
         {
-            ErrorMessage = "This application has already been reviewed. Nothing was changed.";
+            ErrorMessage = $"{exception.Message} Nothing was changed.";
             Response.StatusCode = StatusCodes.Status409Conflict;
             return Page();
         }

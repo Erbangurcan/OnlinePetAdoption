@@ -9,7 +9,8 @@ public enum ApplicationStatus
 {
     Submitted,
     Approved,
-    Rejected
+    Rejected,
+    Closed
 }
 
 public sealed record Reviewer(string Id, bool IsStaff);
@@ -17,7 +18,8 @@ public sealed record Reviewer(string Id, bool IsStaff);
 public sealed record ApplicationHistoryEntry(
     ApplicationStatus Status,
     DateTimeOffset Timestamp,
-    string? ReviewerId = null);
+    string? ReviewerId = null,
+    string? Reason = null);
 
 public sealed record AdoptionApplication(
     int AnimalId,
@@ -83,6 +85,12 @@ public sealed class AdoptionApplicationService
 
         lock (gate)
         {
+            if (IsPlacedUnsafe(animal.Id))
+            {
+                throw new InvalidOperationException(
+                    "This animal has already been adopted.");
+            }
+
             if (storagePath is not null)
             {
                 Save(storagePath, [.. applications, application]);
@@ -121,26 +129,83 @@ public sealed class AdoptionApplicationService
             }
 
             var current = applications[index];
+            if (decision == ApplicationStatus.Approved && IsPlacedUnsafe(current.AnimalId))
+            {
+                throw new InvalidOperationException("This animal already has a finalized placement.");
+            }
+
+            var decidedAt = DateTimeOffset.UtcNow;
             var decided = current with
             {
                 Status = decision,
                 History =
                 [
                     .. current.History,
-                    new ApplicationHistoryEntry(decision, DateTimeOffset.UtcNow, reviewer.Id)
+                    new ApplicationHistoryEntry(decision, decidedAt, reviewer.Id)
                 ]
             };
+
+            List<AdoptionApplication> snapshot = [.. applications];
+            snapshot[index] = decided;
+            if (decision == ApplicationStatus.Approved)
+            {
+                CloseCompetingApplications(snapshot, decided, decidedAt, reviewer.Id);
+            }
+
             if (storagePath is not null)
             {
-                List<AdoptionApplication> snapshot = [.. applications];
-                snapshot[index] = decided;
                 Save(storagePath, snapshot);
             }
 
-            applications[index] = decided;
+            applications.Clear();
+            applications.AddRange(snapshot);
             return decided;
         }
     }
+
+    private static void CloseCompetingApplications(
+        List<AdoptionApplication> snapshot,
+        AdoptionApplication approved,
+        DateTimeOffset closedAt,
+        string reviewerId)
+    {
+        for (var i = 0; i < snapshot.Count; i++)
+        {
+            var other = snapshot[i];
+            if (other.Id == approved.Id ||
+                other.AnimalId != approved.AnimalId ||
+                other.Status != ApplicationStatus.Submitted)
+            {
+                continue;
+            }
+
+            snapshot[i] = other with
+            {
+                Status = ApplicationStatus.Closed,
+                History =
+                [
+                    .. other.History,
+                    new ApplicationHistoryEntry(
+                        ApplicationStatus.Closed,
+                        closedAt,
+                        reviewerId,
+                        "Closed because this animal was adopted.")
+                ]
+            };
+        }
+    }
+
+    public bool IsPlaced(int animalId)
+    {
+        lock (gate)
+        {
+            return IsPlacedUnsafe(animalId);
+        }
+    }
+
+    private bool IsPlacedUnsafe(int animalId) =>
+        applications.Exists(application =>
+            application.AnimalId == animalId && application.Status == ApplicationStatus.Approved);
 
     public IReadOnlyList<AdoptionApplication> GetAll()
     {
