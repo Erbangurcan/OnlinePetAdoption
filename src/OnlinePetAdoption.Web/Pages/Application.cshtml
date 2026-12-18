@@ -17,10 +17,16 @@
         <dl class="receipt-details">
             <dt>Status</dt>
             <dd>
-                <span class="status @(Model.Application.Status == ApplicationStatus.Rejected ? "status-closed" : "status-available")">
+                <span class="status @(Model.Application.Status is ApplicationStatus.Rejected or ApplicationStatus.Closed ? "status-closed" : "status-available")">
                     @Model.Application.Status
                 </span>
             </dd>
+
+            @if (Model.Application.History.OrderBy(entry => entry.Timestamp).LastOrDefault()?.Reason is { } reason)
+            {
+                <dt>Reason</dt>
+                <dd>@reason</dd>
+            }
 
             <dt>Application reference</dt>
             <dd>
@@ -42,7 +48,7 @@
                 {
                     <li>
                         <time datetime="@entry.Timestamp.UtcDateTime.ToString("O")">@entry.Timestamp.UtcDateTime.ToString("dd MMM yyyy HH:mm:ss", CultureInfo.InvariantCulture) UTC</time>
-                        @entry.Status
+                        @entry.Status@(entry.Reason is null ? "" : $": {entry.Reason}")
                     </li>
                 }
             </ol>
