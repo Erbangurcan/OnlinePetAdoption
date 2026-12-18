@@ -1,0 +1,11 @@
+.git
+.github
+**/bin
+**/obj
+**/App_Data
+**/TestResults
+**/.vs
+**/.env
+**/.env.*
+**/*.user
+**/*.log
