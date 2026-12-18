@@ -29,7 +29,7 @@
         <article class="animal-card">
             <div class="animal-meta">
                 <span>@application.ApplicantId</span>
-                <span class="status @(application.Status == ApplicationStatus.Rejected ? "status-closed" : "status-available")">@application.Status</span>
+                <span class="status @(application.Status is ApplicationStatus.Rejected or ApplicationStatus.Closed ? "status-closed" : "status-available")">@application.Status</span>
             </div>
             <h2>@animalName</h2>
             <p>Reference <code>@application.Id</code></p>
@@ -40,7 +40,7 @@
                     {
                         <li>
                             <time datetime="@entry.Timestamp.UtcDateTime.ToString("O")">@entry.Timestamp.UtcDateTime.ToString("dd MMM yyyy HH:mm:ss", CultureInfo.InvariantCulture) UTC</time>
-                            @entry.Status@(entry.ReviewerId is null ? "" : $" by {entry.ReviewerId}")
+                            @entry.Status@(entry.ReviewerId is null ? "" : $" by {entry.ReviewerId}")@(entry.Reason is null ? "" : $": {entry.Reason}")
                         </li>
                     }
                 </ol>

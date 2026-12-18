@@ -265,6 +265,38 @@ public sealed class AdoptionWebFlowTests : IAsyncLifetime
         Assert.Equal(countBefore, ApplicationCount());
     }
 
+    [Fact]
+    public async Task Receipt_ForApplicationClosedByPlacement_ShowsReasonAsClosed()
+    {
+        var approvedPath = await SubmitAndGetReceiptPathAsync();
+        var closedPath = await SubmitAndGetReceiptPathAsync();
+        using var signIn = await SignInAsync(StaffId, AccessCode);
+        using var approval = await DecideAsync("Approve", IdFrom(approvedPath));
+        Assert.Equal(HttpStatusCode.Redirect, approval.StatusCode);
+
+        var receipt = await client.GetStringAsync(closedPath);
+
+        Assert.Contains("Closed because this animal was adopted.", receipt);
+        Assert.Matches("""class="status status-closed">\s*Closed""", receipt);
+        Assert.DoesNotContain(StaffId, receipt);
+    }
+
+    [Fact]
+    public async Task StaffPage_ForApplicationClosedByPlacement_ShowsReasonAsClosed()
+    {
+        var approvedPath = await SubmitAndGetReceiptPathAsync();
+        await SubmitAndGetReceiptPathAsync();
+        using var signIn = await SignInAsync(StaffId, AccessCode);
+        using var approval = await DecideAsync("Approve", IdFrom(approvedPath));
+        Assert.Equal(HttpStatusCode.Redirect, approval.StatusCode);
+
+        var staffPage = await client.GetStringAsync("/staff");
+
+        Assert.Contains("""class="status status-closed">Closed</span>""", staffPage);
+        Assert.Contains($"Closed by {StaffId}: Closed because this animal was adopted.", staffPage);
+        Assert.Contains("""class="status status-available">Approved</span>""", staffPage);
+    }
+
     private int ApplicationCount()
     {
         using var file = File.OpenRead(StoragePath);
