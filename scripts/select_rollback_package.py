@@ -3,7 +3,7 @@
 Walks the first-parent history of the checked-out commit (main, or the base of
 a pull request), skips the current commit and picks the newest earlier commit
 that uses the same data format and still has an unexpired package from a
-successful push run. Writes the result to $GITHUB_OUTPUT when it is set.
+successful push run on main. Writes the result to $GITHUB_OUTPUT when it is set.
 
 Exit codes: 0 when a package is selected, or when every earlier commit uses an
 older data format (rollback then needs a backup restore, see the deployment
@@ -19,6 +19,7 @@ import urllib.parse
 import urllib.request
 
 ARTIFACT_PREFIX = "online-pet-adoption-"
+RELEASE_BRANCH = "main"
 FORMAT_FILE = "data-format-version.txt"
 
 # Commits from before the format file existed: K-06A (merged in c7f8826) added
@@ -59,22 +60,46 @@ def data_format(commit):
         f"(actions/checkout with fetch-depth: 0). {result.stderr.strip()}")
 
 
-def artifacts_for(repo, commit, token):
-    name = ARTIFACT_PREFIX + commit
-    url = (f"https://api.github.com/repos/{repo}/actions/artifacts"
-           f"?name={urllib.parse.quote(name)}&per_page=100")
+def github_get(path, token):
     headers = {
         "Accept": "application/vnd.github+json",
         "User-Agent": "select-rollback-package",
     }
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    request = urllib.request.Request(url, headers=headers)
+    request = urllib.request.Request(
+        f"https://api.github.com/{path}", headers=headers)
     with urllib.request.urlopen(request, timeout=30) as response:
-        artifacts = json.load(response)["artifacts"]
+        return json.load(response)
+
+
+def artifacts_for(repo, commit, token):
+    name = urllib.parse.quote(ARTIFACT_PREFIX + commit)
+    artifacts = github_get(
+        f"repos/{repo}/actions/artifacts?name={name}&per_page=100", token)["artifacts"]
     # Only packages built from this exact commit, as push runs on main do.
-    return [a for a in artifacts
-            if (a.get("workflow_run") or {}).get("head_sha") == commit]
+    artifacts = [a for a in artifacts
+                 if (a.get("workflow_run") or {}).get("head_sha") == commit]
+    # The artifact list does not say how its run ended, so read each run.
+    for artifact in artifacts:
+        run = github_get(
+            f"repos/{repo}/actions/runs/{artifact['workflow_run']['id']}", token)
+        artifact["workflow_run"].update(
+            {key: run.get(key) for key in ("head_branch", "event", "conclusion")})
+    return artifacts
+
+
+def is_release_package(package):
+    """True for a package from a push run on main that finished successfully.
+
+    The package is uploaded before the rollback rehearsal, so a run that fails
+    later still leaves one behind. Pull request runs build a temporary merge
+    commit and are never rollback targets.
+    """
+    run = package["workflow_run"]
+    return (run.get("conclusion") == "success"
+            and run.get("event") == "push"
+            and run.get("head_branch") == RELEASE_BRANCH)
 
 
 def select(commits, current_format, format_of, packages_of, log=print):
@@ -89,11 +114,17 @@ def select(commits, current_format, format_of, packages_of, log=print):
 
         compatible += 1
         packages = packages_of(commit)
-        available = [p for p in packages if not p["expired"]]
+        released = [p for p in packages if is_release_package(p)]
+        available = [p for p in released if not p["expired"]]
         if available:
             return max(available, key=lambda p: p["created_at"]), None
-        log(f"Skip {commit[:7]}: "
-            + ("package expired." if packages else "no package."))
+        if released:
+            reason = "package expired."
+        elif packages:
+            reason = "no package from a successful push run on main."
+        else:
+            reason = "no package."
+        log(f"Skip {commit[:7]}: {reason}")
 
     if compatible:
         return None, "no-package"
