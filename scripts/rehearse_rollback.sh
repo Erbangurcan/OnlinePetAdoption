@@ -26,7 +26,8 @@ work=$(mktemp -d)
 cleanup() {
   docker rm -f "$container" >/dev/null 2>&1 || true
   docker volume rm -f "$volume" "$restore_volume" >/dev/null 2>&1 || true
-  rm -rf "$work"
+  # Cleanup must not change the result of the rehearsal.
+  rm -rf "$work" || true
 }
 trap cleanup EXIT
 
@@ -96,8 +97,10 @@ docker run --rm -i -v "$volume:/app/App_Data" --entrypoint sh "$previous" \
   -c 'cat > /app/App_Data/applications.json' <"$work/applications.json"
 
 mkdir "$work/backup"
+# Copy as root, then hand the backup to the user running this script.
+# cp -a also copies the volume's owner onto the backup folder itself.
 docker run --rm --user root -v "$volume:/from:ro" -v "$work/backup:/to" \
-  --entrypoint sh "$previous" -c 'cp -a /from/. /to/'
+  --entrypoint sh "$previous" -c "cp -a /from/. /to/ && chown -R $(id -u):$(id -g) /to"
 echo "Data backed up before deployment."
 
 start "$volume" "$current"
