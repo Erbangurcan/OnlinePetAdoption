@@ -104,7 +104,7 @@ Apart from K-04, every card that took more than 8 hours had its PR open for most
 
 ### 4.1 Observed bottleneck
 
-On the night of 17–18 Dec, three PRs were opened within 1.5 hours: K-03 (00:15), K-06A (01:08) and K-08 (01:48). With a Review limit of 1, only one of them had a slot. Two had already been approved by 01:30, but nothing merged until 14:42. The three PRs left Review between 14:42 and 16:24 on 18 Dec.
+On the night of 17–18 Dec, three PRs were opened within 1.5 hours: K-03 (00:15), K-06A (01:08) and K-08 (01:48). With a Review limit of 1 only one of them had a slot, and with a limit of 2 only two did. Two had already been approved by 01:30, but nothing merged until 14:42. The three PRs left Review between 14:42 and 16:24 on 18 Dec.
 
 The queue was not caused by slow reviewing. Most of the waiting came after approval: K-06A waited 14.8 h and K-03 14.9 h between approval and merge. K-08 waited 11.8 h overnight for its first review. Approved PRs kept their Review slot until someone merged them, and K-03 kept a WIP slot after merging because it was waiting for client input.
 
@@ -117,7 +117,9 @@ The queue was not caused by slow reviewing. Most of the waiting came after appro
 
 **Reason for In Progress 4:** Anıl explained in the team chat on 20 Dec 17:26 that the team has four members and each should be able to work at the same time. With this setting the In Progress limit equals the team size.
 
-**Not recorded:** when either limit was changed and by whom, and the reason for raising Review from 1 to 2. The README still lists In Progress 2 and Review 1. The person who changed the limits needs to confirm the time.
+**Review 1 → 2, confirmed by the team on 20 Dec:** Erban raised the Review limit so that work would not get stuck in Review.
+
+**Not recorded:** the time of either change, and who changed In Progress. The README still lists In Progress 2 and Review 1.
 
 ### 4.3 Before and after
 
@@ -134,7 +136,9 @@ The change time is unknown, so this comparison splits the data at the end of the
 What can be said:
 
 - After the episode, Review WIP never exceeded 2. A limit of 2 would have covered every later overlap, such as K-09 and DEF-01 on 18 Dec 23:56–00:14.
-- The limit change did not shorten the wait after approval. K-09 waited longest of all (26.4 h). Its approval came on Saturday 19 Dec and it merged on Sunday 20 Dec, so the weekend also played a part.
+- During the episode Review WIP reached 3, above both the old and the new limit. Raising the limit alone would not have kept that episode within the rules.
+- The wait after approval did not get shorter. K-09 waited longest of all (26.4 h). Its approval came on Saturday 19 Dec and it merged on Sunday 20 Dec, so the weekend also played a part.
+- A higher Review limit lets more PRs wait at once. It does not make approved PRs merge sooner.
 - With three PRs after the split, one of them still open, these figures show what happened. They are not enough to say whether the change helped.
 
 ## 5. Limitations
@@ -147,4 +151,4 @@ What can be said:
 
 ## 6. Suggested next check
 
-For the next five cards that reach Review, record on the card when it enters Review, is approved and is merged. A project date field or a short comment at each move is enough. Then check whether approval → merge stays under 2 hours with a Review limit of 2. If it does not, add the policy "the author merges within one working session after approval, or the card returns a slot". At the same time, ask whoever changed the limits for the change time and record it here and in the README.
+For the next five cards that reach Review, record on the card when it enters Review, is approved and is merged. A project date field or a short comment at each move is enough. Then check whether approval → merge stays under 2 hours with a Review limit of 2. If it does not, add the policy "the author merges within one working session after approval, or the card returns a slot". Also update the README to the current limits (In Progress 4, Review 2), and record the time of any future limit change on the board or in this file.
