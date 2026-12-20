@@ -434,7 +434,7 @@ Scenarios are the walkthroughs in the [client scenario](ClientScenario.md). Test
 | SR-10, NFR-04 | C steps 2–3 | `ConcurrentApprovals_ForTheSameAnimal_CreateExactlyOnePlacement`, `Placement_AfterRestart_StillBlocksNewApplicationsAndApprovals` |
 | SR-11 | C steps 2 and 4 | `Approve_ClosesOtherSubmittedApplicationsForTheSameAnimalOnly`, `Reject_ByStaff_ChangesSubmittedApplicationToRejected` |
 | UR-06, SR-12 | None yet (T6) | `DecisionHistory_AfterRestart_NamesTheReviewerOnlyToStaff`, `ApplicationHistory_DisplaysEventsInChronologicalOrderAfterRestart` |
-| NFR-01 | None | Missing |
+| NFR-01 | None | [Catalog timing script](../scripts/catalog_performance.py) and [local results](CatalogPerformance.md) |
 
 ## 13. Open Questions
 
