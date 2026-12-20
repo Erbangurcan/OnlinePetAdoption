@@ -54,16 +54,17 @@ Backlog → Ready → In Progress → Review → Done
 - Adoption application submission
 - Application status retrieval
 - Authorized staff review (approve or reject)
+- Single placement per animal: approval closes competing applications with a reason
 - Application history with decision times, reviewer shown to staff only
 - Persistent JSON storage
 - Application validation
 - Automated unit and integration tests
 - Health check endpoint
+- Versioned Docker package, test deployment and rollback rehearsal in CI
 
 ## 6. Planned Features
 
-- Single placement enforcement
-- Deployment and recovery
+- Changes agreed with the client (K-07)
 
 ## 7. Installation
 
@@ -71,6 +72,13 @@ Backlog → Ready → In Progress → Review → Done
 
 - Git
 - .NET 10 SDK
+- Docker, only to run the packaged release (see
+  [Deployment and Rollback](docs/DeploymentAndRollback.md))
+
+The commands below also work unchanged in Windows PowerShell.
+
+On Windows, clone into a short folder path such as `C:\src`. A deeply nested
+folder can make `git clone` fail with `Filename too long`.
 
 ### Clone the repository
 
@@ -95,6 +103,8 @@ Open the application in a browser.
 
 http://127.0.0.1:5087
 
+Stop the application with Ctrl + C in the same window.
+
 ### Health Check
 
 http://127.0.0.1:5087/health
@@ -116,8 +126,8 @@ In Bash, use `export Staff__Accounts__staff001="choose-a-demo-code"`.
 Open http://127.0.0.1:5087/staff and sign in as staff001.
 Never commit access codes to the repository.
 
-Approval changes only the application status. Placement and closing
-competing applications are not implemented yet.
+Approving an application finalizes the placement: the animal is shown as
+Adopted and other submitted applications for it are closed with a reason.
 
 ## 8. Running Tests
 
@@ -128,14 +138,15 @@ dotnet test tests/OnlinePetAdoption.Tests --configuration Release
 The project uses xUnit for automated testing.
 
 Testing covers application submission, animal availability,
-application retrieval, persistence, staff authorization and
-invalid review transitions.
+application retrieval, persistence, staff authorization,
+invalid review transitions, single placement and application history.
 
 ## 9. Data Storage
 
-Applications are stored in the following local JSON file.
+Applications are stored in a local JSON file. With the run command above it
+is created in the project folder:
 
-`App_Data/applications.json`
+`src/OnlinePetAdoption.Web/App_Data/applications.json`
 
 The storage location can be configured through the
 Adoptions__StoragePath environment variable.
@@ -153,6 +164,8 @@ for pull requests targeting main and pushes to main.
 - Package restoration
 - Automated xUnit tests
 - Application health check
+- Versioned Docker image, test deployment and package upload
+- Rollback rehearsal with the previous compatible package
 
 Changes require successful CI checks and peer review
 before integration into the main branch.
@@ -164,6 +177,7 @@ before integration into the main branch.
 - [GitHub Actions](https://github.com/Erbangurcan/OnlinePetAdoption/actions)
 - [Project Issues](https://github.com/Erbangurcan/OnlinePetAdoption/issues)
 - [Project Kickoff and Working Agreement](docs/OnlinePetAdoption_Kickoff.md)
+- [Independent Setup Record](docs/IndependentSetup.md)
 
 ## 12. Project Scope
 
