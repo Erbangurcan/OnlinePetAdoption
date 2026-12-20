@@ -44,7 +44,7 @@ Limits of these proxies:
 | K-01 [#13](https://github.com/Erbangurcan/OnlinePetAdoption/issues/13) | [#5](https://github.com/Erbangurcan/OnlinePetAdoption/pull/5) | 17 Dec 15:37 | 17 Dec 15:39 | 17 Dec 17:00 | 17 Dec 17:10 | 17 Dec 17:10 (merge) | 1.5 |
 | K-06B [#14](https://github.com/Erbangurcan/OnlinePetAdoption/issues/14) | [#7](https://github.com/Erbangurcan/OnlinePetAdoption/pull/7) | 17 Dec 17:18 | 17 Dec 17:25 | 17 Dec 17:42 | 17 Dec 17:43 | 17 Dec 17:43 (merge) | 0.4 |
 | K-05 [#6](https://github.com/Erbangurcan/OnlinePetAdoption/issues/6) | [#8](https://github.com/Erbangurcan/OnlinePetAdoption/pull/8) | 17 Dec 17:36 | 17 Dec 17:50 | 17 Dec 18:13 | 17 Dec 18:37 | 17 Dec 18:37 | 1.0 |
-| K-03 [#10](https://github.com/Erbangurcan/OnlinePetAdoption/issues/10) | [#15](https://github.com/Erbangurcan/OnlinePetAdoption/pull/15) | 18 Dec 00:14 | 18 Dec 00:15 | 18 Dec 01:30 | 18 Dec 16:24 | Not done | Age 65.0 |
+| K-03 [#10](https://github.com/Erbangurcan/OnlinePetAdoption/issues/10) | [#15](https://github.com/Erbangurcan/OnlinePetAdoption/pull/15) | 18 Dec 00:14 | 18 Dec 16:24 (draft opened 00:15) | 18 Dec 01:30 (on the draft) | 18 Dec 16:24 | Not done | Age 65.0 |
 | K-06A [#11](https://github.com/Erbangurcan/OnlinePetAdoption/issues/11) | [#16](https://github.com/Erbangurcan/OnlinePetAdoption/pull/16) | 18 Dec 01:03 | 18 Dec 01:08 | 18 Dec 01:28 | 18 Dec 16:18 | 18 Dec 16:25 | 15.4 |
 | K-08 [#9](https://github.com/Erbangurcan/OnlinePetAdoption/issues/9) | [#17](https://github.com/Erbangurcan/OnlinePetAdoption/pull/17) | 18 Dec 01:46 | 18 Dec 01:48 | 18 Dec 13:36 | 18 Dec 14:42 | 18 Dec 14:42 | 12.9 |
 | K-09 [#18](https://github.com/Erbangurcan/OnlinePetAdoption/issues/18) | [#21](https://github.com/Erbangurcan/OnlinePetAdoption/pull/21) | 18 Dec 22:50 | 18 Dec 23:56 | 19 Dec 14:15 | 20 Dec 16:42 | 20 Dec 16:42 | 41.9 |
@@ -62,7 +62,7 @@ Board at the snapshot: Backlog 4, Ready 1, In Progress 1 of 4 (K-03), Review 1 o
 From the proxies above:
 
 - Highest total WIP: **3**, from 18 Dec 01:46 to 14:42 (K-03, K-06A, K-08). This equals the original combined limit of 3 (In Progress 2 + Review 1).
-- Review WIP (open PRs): **2 or more** from 18 Dec 01:08 to 16:24, with a peak of **3** from 01:48 to 14:42 (K-03, K-06A, K-08). It was 2 again from 18 Dec 23:56 to 19 Dec 00:14 (K-09, DEF-01). Under a Review limit of 1, either these were limit breaches or the cards waited in In Progress with their PRs already open. The board history cannot tell which.
+- Review WIP (PRs open and not in draft): highest **2**, from 18 Dec 01:48 to 14:42 (K-06A, K-08), and again from 18 Dec 23:56 to 19 Dec 00:14 (K-09, DEF-01). The K-03 PR was a draft until 18 Dec 16:24, so it is not counted before then. Under a Review limit of 1, either these were limit breaches or the cards waited in In Progress with their PRs already open. The board history cannot tell which.
 
 ### 3.2 Throughput
 
@@ -88,8 +88,10 @@ Where the time went:
 | K-02 | 8.2 | 6.0 | 1.1 | 4.9 |
 | K-08 | 12.9 | 12.9 | 11.8 | 1.1 |
 | K-06A | 15.4 | 15.2 | 0.3 | 14.8 |
-| K-03 (PR only) | – | 16.2 | 1.2 | 14.9 |
+| K-03 (PR only) | – | 0.0 | Approved on the draft (01:30) | – |
 | K-09 | 41.9 | 40.8 | 14.3 | 26.4 |
+
+The K-03 PR was a draft from 18 Dec 00:15 to 16:24 while the scenario and test links requested in #10 were added. That time counts as In Progress, not Review, and the PR merged the minute it was marked ready.
 
 Apart from K-04, every card that took more than 8 hours had its PR open for most of its cycle time. The time from first commit to PR was at most about an hour.
 
@@ -104,9 +106,9 @@ Apart from K-04, every card that took more than 8 hours had its PR open for most
 
 ### 4.1 Observed bottleneck
 
-On the night of 17–18 Dec, three PRs were opened within 1.5 hours: K-03 (00:15), K-06A (01:08) and K-08 (01:48). With a Review limit of 1 only one of them had a slot, and with a limit of 2 only two did. Two had already been approved by 01:30, but nothing merged until 14:42. The three PRs left Review between 14:42 and 16:24 on 18 Dec.
+On the night of 17–18 Dec, two PRs entered Review 40 minutes apart: K-06A (01:08) and K-08 (01:48). With a Review limit of 1, only one of them had a slot. A limit of 2 would have fitted both. K-06A was approved at 01:28, but nothing merged until 14:42. Both PRs left Review between 14:42 and 16:18 on 18 Dec. The K-03 PR was opened as a draft at 00:15 and did not enter Review until 16:24.
 
-The queue was not caused by slow reviewing. Most of the waiting came after approval: K-06A waited 14.8 h and K-03 14.9 h between approval and merge. K-08 waited 11.8 h overnight for its first review. Approved PRs kept their Review slot until someone merged them, and K-03 kept a WIP slot after merging because it was waiting for client input.
+Two kinds of waiting made up the queue. K-06A waited 14.8 h between approval and merge, keeping its Review slot after the review was done. K-08 waited 11.8 h overnight for its first review. K-03 kept a WIP slot after merging because it was waiting for client input.
 
 ### 4.2 The limit change
 
@@ -117,7 +119,7 @@ The queue was not caused by slow reviewing. Most of the waiting came after appro
 
 **Reason for In Progress 4:** Anıl explained in the team chat on 20 Dec 17:26 that the team has four members and each should be able to work at the same time. With this setting the In Progress limit equals the team size.
 
-**Review 1 → 2, confirmed by the team on 20 Dec:** Erban raised the Review limit so that work would not get stuck in Review.
+**Review 1 → 2:** Erban raised the Review limit so that work would not get stuck in Review. Source: team chat, 20 Dec 17:31–17:38.
 
 **Not recorded:** the time of either change, and who changed In Progress. The README still lists In Progress 2 and Review 1.
 
@@ -127,25 +129,27 @@ The change time is unknown, so this comparison splits the data at the end of the
 
 | | Before (PRs opened 17–18 Dec night) | After (PRs opened from 18 Dec evening) |
 |---|---|---|
-| PRs | K-03, K-06A, K-08 | K-09, DEF-01, K-10 |
-| Highest Review WIP | 3 | 2 |
-| Waiting for first approval (h) | 1.2, 0.3, 11.8 | 14.3, 0.5, 0.1 |
-| Approval → merge (h) | 14.9, 14.8, 1.1 | 26.4, 0.1, open |
-| PR open → merge (h) | 16.2, 15.2, 12.9 | 40.8, 0.6, open |
+| PRs | K-06A, K-08 | K-09, DEF-01, K-10 |
+| Highest Review WIP | 2 | 2 |
+| Waiting for first approval (h) | 0.3, 11.8 | 14.3, 0.5, 0.1 |
+| Approval → merge (h) | 14.8, 1.1 | 26.4, 0.1, open |
+| PR open → merge (h) | 15.2, 12.9 | 40.8, 0.6, open |
+
+K-03 is left out because its PR was a draft for the whole episode and merged as soon as it was marked ready.
 
 What can be said:
 
 - After the episode, Review WIP never exceeded 2. A limit of 2 would have covered every later overlap, such as K-09 and DEF-01 on 18 Dec 23:56–00:14.
-- During the episode Review WIP reached 3, above both the old and the new limit. Raising the limit alone would not have kept that episode within the rules.
+- Review WIP peaked at 2 both before and after the split. The night episode fits the new limit of 2 but breaks the old limit of 1.
 - The wait after approval did not get shorter. K-09 waited longest of all (26.4 h). Its approval came on Saturday 19 Dec and it merged on Sunday 20 Dec, so the weekend also played a part.
 - A higher Review limit lets more PRs wait at once. It does not make approved PRs merge sooner.
-- With three PRs after the split, one of them still open, these figures show what happened. They are not enough to say whether the change helped.
+- With two PRs before the split and three after it, one of them still open, these figures show what happened. They are not enough to say whether the change helped.
 
 ## 5. Limitations
 
 - The column history of GitHub Projects is not available, so every stage boundary is a proxy (section 1.1).
 - The limit change times are unknown, so before and after are split by an observed event instead.
-- The samples are small: 8 completed cards, and 3 PRs on each side of the split.
+- The samples are small: 8 completed cards, 2 PRs before the split and 3 after it.
 - Elapsed hours include nights and a weekend. A team that works only in the evenings will see long elapsed review times even when reviews are prompt during working hours.
 - Two cards (K-01, K-06B) were created after their work was merged, so their board timing is reconstructed.
 
