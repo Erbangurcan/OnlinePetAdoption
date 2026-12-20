@@ -115,7 +115,9 @@ The queue was not caused by slow reviewing. Most of the waiting came after appro
 | In Progress limit | 2 | 4 |
 | Review limit | 1 | 2 |
 
-**Not recorded:** when either limit was changed, by whom, and the reason. The README still lists In Progress 2 and Review 1. The person who changed the limits needs to confirm the time.
+**Reason for In Progress 4:** Anıl explained in the team chat on 20 Dec 17:26 that the team has four members and each should be able to work at the same time. With this setting the In Progress limit equals the team size.
+
+**Not recorded:** when either limit was changed and by whom, and the reason for raising Review from 1 to 2. The README still lists In Progress 2 and Review 1. The person who changed the limits needs to confirm the time.
 
 ### 4.3 Before and after
 
