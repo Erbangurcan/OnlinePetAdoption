@@ -26,8 +26,13 @@ Backlog → Ready → In Progress → Review → Done
 
 ### Work in Progress Limits
 
-- In Progress: 2
-- Review: 1
+- In Progress: 4 (one card per team member)
+- Review: 2
+
+The initial limits were In Progress 2 and Review 1. They were raised during
+the project. The policy record is in the
+[Project Kickoff](docs/OnlinePetAdoption_Kickoff.md) and the measured flow in
+[Kanban Flow Metrics](docs/KanbanMetrics.md).
 
 ### Development Practices
 
