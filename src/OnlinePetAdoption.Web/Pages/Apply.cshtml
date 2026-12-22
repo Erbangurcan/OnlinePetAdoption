@@ -14,7 +14,7 @@
                 <div asp-validation-summary="ModelOnly" class="validation"></div>
                 <label asp-for="ApplicantId">Applicant ID</label>
                 <p class="field-help" id="applicant-help">Use a demo ID such as applicant-001.</p>
-                <input asp-for="ApplicantId" maxlength="64" autocomplete="off" aria-describedby="applicant-help applicant-error" required />
+                <input asp-for="ApplicantId" autocomplete="off" aria-describedby="applicant-help applicant-error" required />
                 <span asp-validation-for="ApplicantId" id="applicant-error" class="validation"></span>
                 <button type="submit" class="button">Submit application</button>
             </form>
