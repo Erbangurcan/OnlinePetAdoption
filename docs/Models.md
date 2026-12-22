@@ -1,9 +1,9 @@
 # System Models
 
 - Work item: K-03
-- Version: 0.2 (Draft)
-- Related: [Requirements](Requirements.md)
-- Code baseline: `main` at `c7f8826`
+- Version: 0.3 (Draft)
+- Related: [Requirements](Requirements.md), [Architecture](Architecture.md)
+- Code baseline: `main` at `2ac1e38`
 
 K-06A (SR-09, SR-10, SR-11) is implemented. A placement is the single Approved application of an animal, so `Placement` is a logical link rather than a stored record.
 
@@ -71,6 +71,7 @@ classDiagram
         +ApplicationStatus Status
         +DateTimeOffset Timestamp
         +string ReviewerId
+        +string Reason
     }
     class ApplicationStatus {
         <<enumeration>>
@@ -177,3 +178,13 @@ stateDiagram-v2
 ```
 
 Any transition that is not shown is refused and leaves the stored data unchanged (SR-08). The animal is shown as Adopted once one of its applications is approved (K-06A).
+
+## 6. Relation to Requirements and Changes
+
+| Model | Requirements it explains | How it changed |
+|---|---|---|
+| Use case | UR-01 to UR-06 | No change since 0.1 |
+| Class | SR-04, SR-09, SR-11, SR-12 | 0.2 changed Placement from planned to a logical link after K-06A, because the Approved application already identifies it. 0.3 adds the history `Reason`, which K-06A stores and DEF-01 made visible |
+| Sequence, normal flow | SR-02 to SR-09, SR-11 | No change since 0.1 |
+| Sequence, competing and unauthorized | SR-07, SR-10, NFR-04 | No change since 0.1 |
+| State | SR-08, SR-09, SR-11 | No change since 0.1. Closed was planned here and implemented in K-06A |

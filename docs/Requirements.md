@@ -5,7 +5,7 @@
 - Project: Online Pet Adoption Site (Topic 16)
 - Methodology: Kanban
 - Work item: K-03 - Validate the first requirements baseline
-- Version: 0.4
+- Version: 0.5
 - Status: Draft. Client validation and independent review are pending.
 - Prepared by: Efe Şamil Sarıgül
 - Baseline revision of the code: `main` at `c7f8826`
@@ -27,7 +27,7 @@ Out of scope: automated applicant scoring, external identity verification, payme
 | D1 | Course brief, Topic 16 |
 | D3 | [Kickoff](OnlinePetAdoption_Kickoff.md) |
 | K-01 | [Requirements and decision register](RequirementsDecisions.md), [stakeholder analysis](StakeholderAnalysis.md), [document analysis](DocumentAnalysis.md) |
-| CODE | Implementation and tests on `main` at `c7f8826` |
+| CODE | Implementation and tests on `main` at `2ac1e38` |
 | SCN | Walkthroughs A, B and C in the [client scenario](ClientScenario.md) |
 
 The client interview and the independent review are still pending in K-01. No requirement in this version cites client feedback. Every requirement stays Draft until it is validated.
@@ -43,6 +43,41 @@ The client interview and the independent review are still pending in K-01. No re
 - Draft: proposed, not validated with the client
 - Draft (implemented): proposed, implemented and covered by tests on `main`
 - Validated: confirmed by the client and the independent review
+
+### 2.5 Glossary
+
+| Term | Meaning |
+|---|---|
+| Animal | A catalog record with a name, species, description and availability |
+| Applicant | A person who applies to adopt an animal, identified by an applicant ID |
+| Application (case) | One applicant's request for one animal |
+| Reference | The unique identifier of an application, part of the receipt address |
+| Receipt | The page that shows an applicant the status and history of one application |
+| Authorized staff | A person signed in with a configured staff account |
+| Decision | A staff approval or rejection of a Submitted application |
+| Placement | The link between an animal and its single Approved application |
+| Competing application | Another Submitted application for the same animal |
+| Closed | Final status of a competing application after the animal is placed. It is not a rejection |
+| Available, Unavailable, Adopted | Animal states: open for applications, not open, or placed |
+
+### 2.6 Interfaces
+
+The system has a web interface for people and a health endpoint for operators. It does not connect to external systems.
+
+| Interface | Used by | Input | Outcome | Requirements |
+|---|---|---|---|---|
+| `GET /` | Applicant | None | Animal catalog | SR-01 |
+| `GET`, `POST /animals/{animalId}/apply` | Applicant | Applicant ID, 1 to 64 characters | Redirect to the receipt, validation message, 404 or 409 | SR-02, SR-03, SR-04 |
+| `GET /applications/{id}` | Applicant | Reference | Status, closure reason and history, or 404 | SR-05, SR-11, SR-12 |
+| `GET`, `POST /staff/signin` | Staff | Staff ID and access code | Staff session or error message | SR-06 |
+| `GET /staff`, `POST` approve or reject | Authorized staff | Reference | Updated list, sign-in page, 404 or 409 | SR-07 to SR-12 |
+| `GET /health` | Operator, CI | None | `Healthy` | Operation |
+| `Adoptions:StoragePath`, `Staff:Accounts` | Operator | Configuration values | Storage location and staff accounts | SR-05, SR-06 |
+| JSON store | Application only | Applications with history | One file, format version in `data-format-version.txt` | SR-05, NFR-03 |
+
+### 2.7 Architecture
+
+Responsibilities, component interfaces and the main design decisions are in [Architecture.md](Architecture.md).
 
 ## 3. Stakeholders
 
@@ -254,9 +289,9 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Rationale: Competing applicants need a clear outcome that differs from a rejection.
 - Priority: Medium
 - Dependencies: SR-09
-- Status: Draft (implemented in K-06A)
-- Version: 0.4
-- Verification Method: T3, T4, `Approve_ClosesOtherSubmittedApplicationsForTheSameAnimalOnly`, `Reject_ByStaff_ChangesSubmittedApplicationToRejected`
+- Status: Draft (implemented in K-06A, reason display fixed in DEF-01)
+- Version: 0.5
+- Verification Method: T3, T4, `Approve_ClosesOtherSubmittedApplicationsForTheSameAnimalOnly`, `Reject_ByStaff_ChangesSubmittedApplicationToRejected`, `Receipt_ForApplicationClosedByPlacement_ShowsReasonAsClosed`, `StaffPage_ForApplicationClosedByPlacement_ShowsReasonAsClosed`
 
 ### SR-12
 - Statement: The system shall record each status change with the new status and timestamp, and for staff decisions the reviewer ID. It shall show the reviewer ID to staff only.
@@ -266,9 +301,9 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Rationale: Decisions must be traceable while applicant data stays private.
 - Priority: Medium
 - Dependencies: SR-05, SR-08
-- Status: Draft (implemented, previous status and reason fields still open)
-- Version: 0.2
-- Verification Method: T6, `DecisionHistory_AfterRestart_NamesTheReviewerOnlyToStaff`, `ApplicationHistory_DisplaysEventsInChronologicalOrderAfterRestart`
+- Status: Draft (implemented; the closure reason is stored and shown, a separate previous status field is not stored)
+- Version: 0.5
+- Verification Method: T6, `DecisionHistory_AfterRestart_NamesTheReviewerOnlyToStaff`, `ApplicationHistory_DisplaysEventsInChronologicalOrderAfterRestart`, `TwoApplicantsForOneAnimal_AfterApprovalAndRestart_EachReceiptShowsOnlyItsOwnOrderedEvents`
 
 ## 6. Non-Functional Requirements
 
@@ -281,9 +316,9 @@ The targets below are proposals for validation.
 - Rationale: Browsing should feel immediate.
 - Priority: Medium
 - Dependencies: SR-01
-- Status: Draft
-- Version: 0.2
-- Verification Method: Scripted load test
+- Status: Draft (measured in K-10: 100 of 100 requests passed, with three animals on a local machine)
+- Version: 0.5
+- Verification Method: [Catalog timing script](../scripts/catalog_performance.py), [results](CatalogPerformance.md)
 
 ### NFR-02 - Security
 - Statement: 100 percent of decision attempts without staff authority in the authorization test suite shall be refused, and none shall change stored data.
@@ -303,8 +338,8 @@ The targets below are proposals for validation.
 - Rationale: Records must survive restarts and redeployments.
 - Priority: Medium
 - Dependencies: SR-05
-- Status: Draft
-- Version: 0.2
+- Status: Draft (single restarts are tested, the ten-restart check is planned in K-15)
+- Version: 0.5
 - Verification Method: Automated restart test
 
 ### NFR-04 - Data Integrity
@@ -403,7 +438,7 @@ Rows are checked in order against the stored state. A refused operation changes 
 | T3 | Reject A while B is pending for the same animal | Only A changes, animal stays Available | SR-11 | Covered by `Reject_ByStaff_ChangesSubmittedApplicationToRejected` |
 | T4 | Two authorized approvals race for one animal | One succeeds, one placement, competitor Closed, also after restart | SR-10, SR-11, NFR-04 | Covered by service tests (100 concurrent runs) and the restart test |
 | T5 | Retry approval after placement, race a new submission against placement | No second placement, no new pending case survives | SR-10 | Covered by service tests and the web restart test |
-| T6 | Read history after a decision and restart | Staff see ordered events with reviewer and time, applicants do not see the reviewer | SR-12 | Covered except reading another applicant's case |
+| T6 | Read history after a decision and restart | Staff see ordered events with reviewer and time, applicants do not see the reviewer | SR-12 | Covered by web tests, including two applicants for one animal. A person who knows a reference can still open that receipt (Q7) |
 
 ## 12. Traceability
 
@@ -424,7 +459,7 @@ Scenarios are the walkthroughs in the [client scenario](ClientScenario.md). Test
 |---|---|---|
 | UR-01, SR-01 | A step 1, B step 1 | `Catalog_ListsAnimalsAndLinksOnlyAvailableAnimalsToApplicationForms` |
 | UR-02, SR-02 | B steps 2–3 | `Submit_ForUnavailableAnimal_RejectsWithoutSaving`, `SubmitUnavailableApplication_RejectsWithoutSaving` |
-| SR-03 | A expected outcome (blank ID) | Missing |
+| SR-03 | A expected outcome (blank ID) | Missing, planned in K-16 |
 | SR-04 | A step 2 | `Submit_ForAvailableAnimal_SavesApplicationAsSubmitted` |
 | UR-03, SR-05, NFR-03 | A steps 2–3 (restart) | `SubmitAvailableApplication_CanReadSubmittedReceiptAfterRestart` |
 | SR-06 | C (authorized reviewers) | `SignIn_WithInvalidCredentials_DoesNotOpenStaffPages` |
@@ -432,8 +467,8 @@ Scenarios are the walkthroughs in the [client scenario](ClientScenario.md). Test
 | SR-08 | C step 3 (retry) | `Approve_AfterRejection_ReturnsConflictAndStaysRejectedAfterRestart`, `Decisions_ForApprovedApplication_AreRefused` |
 | UR-05, SR-09 | C step 2 | `Approve_SecondApplicationForPlacedAnimal_IsRefusedAndStaysSubmitted`, `Catalog_AfterPlacement_ShowsAdoptedAndRefusesNewApplicationsAfterRestart` |
 | SR-10, NFR-04 | C steps 2–3 | `ConcurrentApprovals_ForTheSameAnimal_CreateExactlyOnePlacement`, `Placement_AfterRestart_StillBlocksNewApplicationsAndApprovals` |
-| SR-11 | C steps 2 and 4 | `Approve_ClosesOtherSubmittedApplicationsForTheSameAnimalOnly`, `Reject_ByStaff_ChangesSubmittedApplicationToRejected` |
-| UR-06, SR-12 | None yet (T6) | `DecisionHistory_AfterRestart_NamesTheReviewerOnlyToStaff`, `ApplicationHistory_DisplaysEventsInChronologicalOrderAfterRestart` |
+| SR-11 | C steps 2 and 4 | `Approve_ClosesOtherSubmittedApplicationsForTheSameAnimalOnly`, `Reject_ByStaff_ChangesSubmittedApplicationToRejected`, `Receipt_ForApplicationClosedByPlacement_ShowsReasonAsClosed`, `StaffPage_ForApplicationClosedByPlacement_ShowsReasonAsClosed` |
+| UR-06, SR-12 | None yet (T6) | `DecisionHistory_AfterRestart_NamesTheReviewerOnlyToStaff`, `ApplicationHistory_DisplaysEventsInChronologicalOrderAfterRestart`, `TwoApplicantsForOneAnimal_AfterApprovalAndRestart_EachReceiptShowsOnlyItsOwnOrderedEvents` |
 | NFR-01 | None | [Catalog timing script](../scripts/catalog_performance.py) and [local results](CatalogPerformance.md) |
 
 ## 13. Open Questions
@@ -463,3 +498,4 @@ AI assistance was used to compare the K-01 register with the code and tests and 
 | 0.2 | 2026-12-18 | Efe Şamil Sarıgül | Aligned with the K-01 register and `main` at `14fb039`: state model, decision table, acceptance tests T1–T6, implementation status | Draft |
 | 0.3 | 2026-12-18 | Efe Şamil Sarıgül | Added form-based specifications FS-01 and FS-02 and linked the models | Draft |
 | 0.4 | 2026-12-18 | Efe Şamil Sarıgül | Linked each requirement to its scenario and test, updated status after K-06A was merged (`c7f8826`) | Draft |
+| 0.5 | 2026-12-22 | Efe Şamil Sarıgül | Added glossary, interfaces and a link to the architecture. Updated evidence for SR-11, SR-12, NFR-01, NFR-03 and T6 to `main` at `2ac1e38`. No requirement statement changed | Draft |
