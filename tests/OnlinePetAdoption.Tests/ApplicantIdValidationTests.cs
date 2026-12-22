@@ -36,7 +36,8 @@ public sealed class ApplicantIdValidationTests : IAsyncLifetime
         { "", BlankMessage },
         { " ", BlankMessage },
         { "   \t  ", BlankMessage },
-        { new string('a', 65), TooLongMessage }
+        { new string('a', 65), TooLongMessage },
+        { " " + new string('a', 65) + " ", TooLongMessage }
     };
 
     [Theory]
@@ -85,6 +86,30 @@ public sealed class ApplicantIdValidationTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal(["applicant-k16"], StoredApplicantIds());
+    }
+
+    // DEF-02: the 1-64 limit applies to the trimmed ID, which is the ID that is stored.
+    [Fact]
+    public async Task Submit_With64CharactersAndASpaceOnEachSide_IsStoredAs64Characters()
+    {
+        var applicantId = new string('a', 64);
+
+        using var response = await SubmitAsync(" " + applicantId + " ");
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal([applicantId], StoredApplicantIds());
+    }
+
+    // DEF-02: the browser counts spaces too, so a maxlength of 64 would cut
+    // the end of a padded ID before it is sent.
+    [Fact]
+    public async Task ApplicationForm_DoesNotLimitRawInputTo64Characters()
+    {
+        var form = await client.GetStringAsync($"/animals/{AnimalId}/apply");
+        var input = Regex.Match(form, """<input(?=[^>]*\bname="ApplicantId")[^>]*>""");
+
+        Assert.True(input.Success, "The form should include the applicant ID field.");
+        Assert.DoesNotContain("maxlength", input.Value, StringComparison.OrdinalIgnoreCase);
     }
 
     // The messages also appear in the input's data-val attributes,
