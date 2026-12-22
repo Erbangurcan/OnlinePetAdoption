@@ -58,7 +58,7 @@ public sealed class ApplyModel(AdoptionApplicationService service) : PageModel
 
         try
         {
-            var application = service.Submit(new AdoptionAnimal(animal.Id, animal.IsAvailable), ApplicantId.Trim());
+            var application = service.Submit(new AdoptionAnimal(animal.Id, animal.IsAvailable), ApplicantId);
             return RedirectToPage("/Application", new { id = application.Id });
         }
         catch (InvalidOperationException)
