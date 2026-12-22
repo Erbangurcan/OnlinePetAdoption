@@ -28,7 +28,18 @@ Only confirmed changes go to K-07 ([#12](https://github.com/Erbangurcan/OnlinePe
 
 ## 3. Questions for the simulated client
 
-Open questions from [Requirements.md section 13](Requirements.md#13-open-questions): Q4, Q5, Q6, Q7, Q8 and Q9. Ask each question before showing the team's current assumption. Then ask about CR-01 and CR-02.
+Ask each question before showing the team's current assumption. The IDs refer to [Requirements.md section 13](Requirements.md#13-open-questions). The CR questions include the points raised in the K-07 change analysis ([PR #35](https://github.com/Erbangurcan/OnlinePetAdoption/pull/35)).
+
+| ID | Question |
+|---|---|
+| Q4 | Who may approve or reject applications, and how should this access be granted and revoked? |
+| Q5 | Does an approval place the animal immediately, or is a separate handover confirmation needed? |
+| Q6 | What should happen to the other pending applications for the same animal after an approval? |
+| Q7 | What should an applicant be able to see about their application? |
+| Q9, CR-01 | May the same applicant apply twice for the same animal? If not, is the second one refused, or is the applicant sent to the existing receipt? |
+| CR-01 | May an applicant apply again after a rejection? Are IDs that differ only in letter case the same applicant? |
+| Q8, CR-02 | May staff close an animal to new applications, for example during medical care? Who may do this and reopen it? |
+| CR-02 | Are its open applications closed or kept until the animal returns? What reason should the applicant see? |
 
 ## 4. Client session log
 
