@@ -299,6 +299,30 @@ public sealed class AdoptionWebFlowTests : IAsyncLifetime
         Assert.Contains("""class="status status-available">Approved</span>""", staffPage);
     }
 
+    // K-07 CR-01 acceptance criterion T7.
+    [Fact]
+    public async Task SubmitDuplicateApplication_IsRefusedWithMessageAndStaysRefusedAfterRestart()
+    {
+        await SubmitAndGetReceiptPathAsync();
+        var countBefore = ApplicationCount();
+
+        using var duplicate = await SubmitAsync(animalId: 1);
+
+        Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
+        Assert.Contains(
+            "You already have an active application for Milo.",
+            await duplicate.Content.ReadAsStringAsync());
+        Assert.Equal(countBefore, ApplicationCount());
+
+        await StopAsync();
+        await StartAsync();
+
+        using var afterRestart = await SubmitAsync(animalId: 1);
+
+        Assert.Equal(HttpStatusCode.Conflict, afterRestart.StatusCode);
+        Assert.Equal(countBefore, ApplicationCount());
+    }
+
     private int ApplicationCount()
     {
         using var file = File.OpenRead(StoragePath);
