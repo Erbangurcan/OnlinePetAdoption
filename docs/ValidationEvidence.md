@@ -2,7 +2,7 @@
 
 - Card: K-13 ([#25](https://github.com/Erbangurcan/OnlinePetAdoption/issues/25)). Owner: Efe.
 - Requirements under validation: [Requirements.md](Requirements.md) version 0.4 and [Models.md](Models.md) version 0.2 on `main`.
-- Status: **Simulated client decisions recorded on 22 December 2026 (section 4). Independent review is pending.**
+- Status: **Simulated client decisions recorded on 22 December 2026 (section 4). Independent review recorded on 23 December 2026 (section 5).**
 
 ## 1. Walkthrough: competing applications and staff approval
 
@@ -61,7 +61,7 @@ Efe had the final decisions by 23:37 and the last three answers by 23:58 (messag
 
 Not answered, so the team's assumption stays in use:
 
-- CR-01: whether IDs that differ only in letter case are the same applicant. Assumption: IDs are compared exactly.
+- CR-01: whether IDs that differ only in letter case are the same applicant (Q11). Assumption: IDs are compared exactly.
 - CR-01: applying again after a rejection. An earlier draft answer proposed a 30-day wait, but the final decisions do not include it. Assumption: allowed, because a rejected application is not active.
 - CR-02: the text an applicant sees while the animal is closed.
 
@@ -73,16 +73,25 @@ The reviewer must not have written the requirements. Send the named revision and
 
 | Date | Reviewer role | Revision | Finding | Decision and rationale | Follow-up |
 |---|---|---|---|---|---|
-| Open | No reviewer available yet | Requirements.md 0.8 | No findings recorded | – | Efe: find a reviewer |
+| 2026-12-23 | Friend of Efe, outside the team, no software background | Requirements.md 0.8 | IR-01 Terms such as HTTP 409, JSON and PR, and the test sections, are hard to follow. | Accepted. The terms are explained in the glossary. The test sections stay technical, because developers use them. | Done in 0.9 |
+| 2026-12-23 | Same | 0.8 | IR-02 It is odd that an ID in different letter case counts as another person. | Open. It is a team assumption, so the client role should decide. | Q11 |
+| 2026-12-23 | Same | 0.8 | IR-03 It does not feel safe that anyone with the link can see the application. | Not changed. The client role agreed to this on 22 December. The page shows no applicant ID and no staff identity. Kept as a known limitation. | Q7 |
+| 2026-12-23 | Same | 0.8 | IR-04 Approval places the animal at once and closes the other applications. If the adopter does not come or withdraws, the animal cannot be made available again. | Accepted as a missing case. The document did not mention it. The client role should decide. | Q10, possible CR-03 |
+| 2026-12-23 | Same | 0.8 | IR-05 Without notifications, applicants must keep opening the link. | Not changed. Notifications are out of scope. Now stated as an assumption. | Section 2.8 |
+| 2026-12-23 | Same | 0.8 | IR-06 Almost everything is marked Draft, which looks unfinished. | Accepted. The status can change after the client role confirms section 4 and answers Q10 and Q11. | K-03 |
+| 2026-12-23 | Same | 0.8 | IR-07 The two agreed changes have not been started. | CR-01 is now in review (PR #40). CR-02 is planned as a separate card. | K-07 |
+| 2026-12-23 | Same | 0.8 | IR-08 The document does not say what happens with an unknown application code. | Accepted. | SR-13 in 0.9, test for the receipt page to be added |
+
+The findings came as a written message in Turkish, forwarded by Efe, and are summarized here. The reviewer read the whole document and found it well organized overall.
+
+Limits of this review: the reviewer has no software background and said that the technical and test sections were unfamiliar. The review therefore covers comprehensibility, completeness and realism from a user's view. It does not confirm verifiability or technical consistency.
 
 ### 5.1 Reviewer search
 
 | Date | Candidate | Result |
 |---|---|---|
-| 2026-12-23 | Someone outside the team | No reviewer found |
 | 2026-12-23 | Ayça, team member who did not write the requirements ([PR #36](https://github.com/Erbangurcan/OnlinePetAdoption/pull/36)) | Not available |
-
-Until a review takes place, every requirement stays Draft and the risk is that a missing or unclear rule is found late.
+| 2026-12-23 | Friend of Efe, outside the team | Review received the same day |
 
 ### 5.2 Internal check by the author
 
@@ -94,7 +103,7 @@ Efe's own check of Requirements.md 0.7 on 23 December 2026, with AI assistance. 
 | IC-02 | Review and automated checks were team policy but not written as requirements. | Added in 0.8 (DR-01 to DR-03) |
 | IC-03 | The project information named an old code revision. | Corrected in 0.8 |
 | IC-04 | The Draft status was defined as "not validated with the client", which no longer fits. | Corrected in 0.8 |
-| IC-05 | No system requirement states what an unknown application reference returns. | Open, noted in section 13 of 0.8 |
+| IC-05 | No system requirement states what an unknown application reference returns. | Added in 0.9 as SR-13, also found by the reviewer (IR-08) |
 
 ## 6. Links
 
