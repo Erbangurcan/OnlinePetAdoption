@@ -73,7 +73,28 @@ The reviewer must not have written the requirements. Send the named revision and
 
 | Date | Reviewer role | Revision | Finding | Decision and rationale | Follow-up |
 |---|---|---|---|---|---|
-| Pending | Not arranged | Requirements.md 0.6 | No findings recorded | – | – |
+| Open | No reviewer available yet | Requirements.md 0.8 | No findings recorded | – | Efe: find a reviewer |
+
+### 5.1 Reviewer search
+
+| Date | Candidate | Result |
+|---|---|---|
+| 2026-12-23 | Someone outside the team | No reviewer found |
+| 2026-12-23 | Ayça, team member who did not write the requirements ([PR #36](https://github.com/Erbangurcan/OnlinePetAdoption/pull/36)) | Not available |
+
+Until a review takes place, every requirement stays Draft and the risk is that a missing or unclear rule is found late.
+
+### 5.2 Internal check by the author
+
+Efe's own check of Requirements.md 0.7 on 23 December 2026, with AI assistance. **It is not the independent review**, because Efe wrote the document.
+
+| ID | Finding | Action |
+|---|---|---|
+| IC-01 | No assumptions section, although the course brief asks for one. | Added in 0.8 (section 2.8) |
+| IC-02 | Review and automated checks were team policy but not written as requirements. | Added in 0.8 (DR-01 to DR-03) |
+| IC-03 | The project information named an old code revision. | Corrected in 0.8 |
+| IC-04 | The Draft status was defined as "not validated with the client", which no longer fits. | Corrected in 0.8 |
+| IC-05 | No system requirement states what an unknown application reference returns. | Open, noted in section 13 of 0.8 |
 
 ## 6. Links
 
