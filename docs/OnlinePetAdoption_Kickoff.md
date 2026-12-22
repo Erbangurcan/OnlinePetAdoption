@@ -107,3 +107,12 @@ Use requirement IDs, Kanban card IDs, pull-request links, test names, CI runs an
 
 AI helped draft this proposal, candidate requirements and working agreement from the assignment. Team and client validation are pending. Record which suggestions the team adopts, how it checks them and what it materially corrects.
 
+
+
+### Kanban policy change record — 22 December 2026
+
+The board currently uses **In Progress: 4** and **Review: 2**, replacing the initial limits of 2 and 1 above. The exact effective times of the earlier limit changes were not recorded; this entry documents the observed current policy, not a retrospective date of adoption.
+
+Rationale: four team members can work on independent tasks concurrently without unnecessary waiting for a development slot. Keeping Review limited to two cards constrains the peer-review queue. Each member should have at most one active development task; finish or unblock existing work before pulling more. Blocked cards still count toward the limit, and reviews take priority when the Review column is full.
+
+Evidence: [Kanban board](https://github.com/users/Erbangurcan/projects/1/views/1), observed on 22 December: In Progress 3/4, Review 1/2, Done 11. Track elapsed cycle time, card age, daily throughput, and review queue size in subsequent snapshots, and compare with earlier measurements in [K-12](https://github.com/Erbangurcan/OnlinePetAdoption/issues/24). No improvement is claimed until measured.
