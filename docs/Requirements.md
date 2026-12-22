@@ -5,8 +5,8 @@
 - Project: Online Pet Adoption Site (Topic 16)
 - Methodology: Kanban
 - Work item: K-03 - Validate the first requirements baseline
-- Version: 0.9
-- Status: Draft. Simulated client decisions and an independent readability review are recorded.
+- Version: 1.0
+- Status: First baseline. Requirements covered by a recorded client decision are Validated, the others stay Draft.
 - Prepared by: Efe Şamil Sarıgül
 - Baseline revision of the code: `main` at `cfb1054`
 
@@ -30,7 +30,7 @@ Out of scope: automated applicant scoring, external identity verification, payme
 | CODE | Implementation and tests on `main` at `cfb1054` |
 | SCN | Walkthroughs A, B and C in the [client scenario](ClientScenario.md) |
 
-Simulated client decisions were recorded on 22 December 2026 in K-13 (`docs/ValidationEvidence.md`, [PR #29](https://github.com/Erbangurcan/OnlinePetAdoption/pull/29)). A team member played the client role with AI assistance. A reviewer from outside the team commented on version 0.8 on 23 December 2026 (section 5 of the same record). Every requirement stays Draft until the client role confirms the record and answers Q10 and Q11.
+Simulated client decisions were recorded on 22 December 2026 in K-13 (`docs/ValidationEvidence.md`, [PR #29](https://github.com/Erbangurcan/OnlinePetAdoption/pull/29)). A team member played the client role with AI assistance. A reviewer from outside the team commented on version 0.8 on 23 December 2026 (section 5 of the same record). On the same day the client role confirmed the record and answered Q10 and Q11 in PR #29.
 
 ### 2.3 Classification
 
@@ -40,9 +40,9 @@ Simulated client decisions were recorded on 22 December 2026 in K-13 (`docs/Vali
 
 ### 2.4 Status Values
 
-- Draft: not yet confirmed by both the client and the independent review
+- Draft: not covered by a recorded client decision yet
 - Draft (implemented): as Draft, but implemented and covered by tests on `main`
-- Validated: confirmed by the client and the independent review
+- Validated: covered by a decision of the simulated client role, and no finding of the independent review is open against the statement
 
 ### 2.5 Glossary
 
@@ -89,10 +89,10 @@ Responsibilities, component interfaces and the main design decisions are in [Arc
 - All records are synthetic. Applicant IDs are demo values and are not verified.
 - One application instance runs at a time (AD-01 and AD-02 in [Architecture.md](Architecture.md)).
 - Applicants have no account. A person who has the application link may open the receipt (Q7).
-- Applicant IDs that differ only in letter case count as different applicants. This was not answered in the client session (Q11).
+- Applicant IDs that differ only in letter case are the same applicant (Q11). The code still compares them exactly until CR-04 is implemented.
 - An applicant may apply again after a rejection. This was not decided in the client session.
 - Applicants open their link to see the result, because notifications are out of scope.
-- A placement cannot be undone in the system, for example when the adopter does not come (Q10).
+- A placement cannot be undone in the system until CR-03 is implemented (Q10).
 
 ## 3. Stakeholders
 
@@ -115,8 +115,8 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Rationale: Applicants decide before filling in a form.
 - Priority: High
 - Dependencies: None
-- Status: Draft (implemented)
-- Version: 0.2
+- Status: Validated (implemented)
+- Version: 1.0
 - Verification Method: Acceptance test, walkthrough A
 
 ### UR-02
@@ -137,8 +137,8 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Rationale: Applicants need a clear outcome.
 - Priority: Medium
 - Dependencies: UR-02
-- Status: Draft (implemented, access by reference agreed in Q7)
-- Version: 0.2
+- Status: Validated (implemented, access by reference agreed in Q7)
+- Version: 1.0
 - Verification Method: Acceptance test
 
 ### UR-04
@@ -148,8 +148,8 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Rationale: Staff make adoption decisions.
 - Priority: High
 - Dependencies: UR-02
-- Status: Draft (implemented)
-- Version: 0.2
+- Status: Validated (implemented)
+- Version: 1.0
 - Verification Method: Acceptance tests T1 and T2
 
 ### UR-05
@@ -159,8 +159,8 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Rationale: An animal can be placed with only one adopter.
 - Priority: High
 - Dependencies: UR-04
-- Status: Draft (implemented)
-- Version: 0.4
+- Status: Validated (implemented)
+- Version: 1.0
 - Verification Method: Acceptance tests T4 and T5
 
 ### UR-06
@@ -184,8 +184,8 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Rationale: Applicants should not open forms they cannot submit.
 - Priority: High
 - Dependencies: None
-- Status: Draft (implemented)
-- Version: 0.2
+- Status: Validated (implemented)
+- Version: 1.0
 - Verification Method: `Catalog_ListsAnimalsAndLinksOnlyAvailableAnimalsToApplicationForms`
 
 ### SR-02
@@ -196,8 +196,8 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Rationale: Prevent applications that cannot be accepted.
 - Priority: High
 - Dependencies: SR-01
-- Status: Draft (implemented)
-- Version: 0.2
+- Status: Validated (implemented)
+- Version: 1.0
 - Verification Method: `Submit_ForUnavailableAnimal_RejectsWithoutSaving`, `SubmitUnavailableApplication_RejectsWithoutSaving`, walkthrough B
 
 ### SR-03
@@ -244,8 +244,8 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Rationale: Decisions need an authenticated staff identity.
 - Priority: High
 - Dependencies: None
-- Status: Draft (implemented)
-- Version: 0.2
+- Status: Validated (implemented)
+- Version: 1.0
 - Verification Method: `SignIn_WithInvalidCredentials_DoesNotOpenStaffPages`
 
 ### SR-07
@@ -256,8 +256,8 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Rationale: Only the shelter may decide.
 - Priority: High
 - Dependencies: SR-06
-- Status: Draft (implemented)
-- Version: 0.2
+- Status: Validated (implemented)
+- Version: 1.0
 - Verification Method: T1, `Approve_ByNonStaff_IsRefusedAndLeavesApplicationSubmitted`, `Reject_ByNonStaff_IsRefusedAndLeavesApplicationSubmitted`, `Approve_ForUnknownApplication_ChecksAuthorityBeforeExistence`
 
 ### SR-08
@@ -280,8 +280,8 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Rationale: Staff finish a placement with one action.
 - Priority: High
 - Dependencies: SR-05, SR-08
-- Status: Draft (implemented in K-06A, the placement is the single Approved application)
-- Version: 0.4
+- Status: Validated (implemented in K-06A, the placement is the single Approved application)
+- Version: 1.0
 - Verification Method: `Approve_SecondApplicationForPlacedAnimal_IsRefusedAndStaysSubmitted`, `Catalog_AfterPlacement_ShowsAdoptedAndRefusesNewApplicationsAfterRestart`
 
 ### SR-10
@@ -304,8 +304,8 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Rationale: Competing applicants need a clear outcome that differs from a rejection.
 - Priority: Medium
 - Dependencies: SR-09
-- Status: Draft (implemented in K-06A, reason display fixed in DEF-01)
-- Version: 0.5
+- Status: Validated (implemented in K-06A, reason display fixed in DEF-01)
+- Version: 1.0
 - Verification Method: T3, T4, `Approve_ClosesOtherSubmittedApplicationsForTheSameAnimalOnly`, `Reject_ByStaff_ChangesSubmittedApplicationToRejected`, `Receipt_ForApplicationClosedByPlacement_ShowsReasonAsClosed`, `StaffPage_ForApplicationClosedByPlacement_ShowsReasonAsClosed`
 
 ### SR-12
@@ -316,8 +316,8 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Rationale: Decisions must be traceable while applicant data stays private.
 - Priority: Medium
 - Dependencies: SR-05, SR-08
-- Status: Draft (implemented; the closure reason is stored and shown, a separate previous status field is not stored)
-- Version: 0.5
+- Status: Validated (implemented; the closure reason is stored and shown, a separate previous status field is not stored)
+- Version: 1.0
 - Verification Method: T6, `DecisionHistory_AfterRestart_NamesTheReviewerOnlyToStaff`, `ApplicationHistory_DisplaysEventsInChronologicalOrderAfterRestart`, `TwoApplicantsForOneAnimal_AfterApprovalAndRestart_EachReceiptShowsOnlyItsOwnOrderedEvents`
 
 ### SR-13
@@ -511,7 +511,7 @@ Scenarios are the walkthroughs in the [client scenario](ClientScenario.md). Test
 
 ## 13. Open Questions
 
-The answers to Q4–Q9 come from the simulated client session of 22 December 2026. Q10 and Q11 come from the independent review.
+The answers to Q4–Q9 come from the simulated client session of 22 December 2026. Q10 and Q11 come from the independent review and were answered by the client role on 23 December 2026.
 
 | ID | Question | Answer | Affects |
 |---|---|---|---|
@@ -521,8 +521,8 @@ The answers to Q4–Q9 come from the simulated client session of 22 December 202
 | Q7 | Which events can applicants see, and how is ownership checked? | Status and limited history for anyone who has the link. Staff identities for staff only | UR-03, SR-12 |
 | Q8 | Who may suspend or reopen an animal, and what happens to its open cases? | Authorized staff. Open cases are kept, but cannot be approved until the animal is reopened (CR-02, not implemented) | SR-01, SR-08 |
 | Q9 | Can the same applicant apply twice for the same animal? | No, only one active application (CR-01, in review in [PR #40](https://github.com/Erbangurcan/OnlinePetAdoption/pull/40)) | SR-04 |
-| Q10 | What happens if the approved applicant does not come or withdraws? Can staff make the animal available again, and what happens to the closed applications? | Open. Today a placement is final and cannot be undone | SR-09, SR-11, state model |
-| Q11 | Are applicant IDs that differ only in letter case the same applicant? | Open. Assumption: different | SR-03, SR-04 |
+| Q10 | What happens if the approved applicant does not come or withdraws? Can staff make the animal available again, and what happens to the closed applications? | Authorized staff can make the animal available again. Applications that were closed stay closed (CR-03, not implemented) | SR-09, SR-11, state model |
+| Q11 | Are applicant IDs that differ only in letter case the same applicant? | Yes. For example, A101 and a101 are the same applicant (CR-04, not implemented) | SR-04 |
 
 Models are in [Models.md](Models.md).
 
@@ -540,6 +540,8 @@ AI assistance was used to compare the K-01 register with the code and tests and 
 |---|---|---|---|---|---|---|
 | CR-01 One active application per applicant and animal | Raised by Efe in K-13, agreed in the simulated client role | Duplicates add noise to the staff queue | SR-04, FS-01, decision table | Small, changes an implemented rule, no data format change | Agreed 2026-12-22 | In review, [PR #40](https://github.com/Erbangurcan/OnlinePetAdoption/pull/40) (K-07) |
 | CR-02 Temporarily close an animal to applications | Raised by Efe in K-13, agreed in the simulated client role with open cases kept | Staff cannot stop new applications without a placement | SR-01, SR-08, BR-01, state model | Medium to high, needs stored availability and a new data format | Agreed 2026-12-22 | Not started |
+| CR-03 Make an animal available again after a no-show or withdrawal | Independent reviewer (IR-04), agreed in the simulated client role | An approved applicant may not come | SR-09, SR-10, SR-11, UR-05, state model | Medium to high, needs a new transition and a state for the approved application, may change the data format | Agreed 2026-12-23 | Not started |
+| CR-04 Compare applicant IDs without letter case | Independent reviewer (IR-02), agreed in the simulated client role | The same person should not count as two applicants | SR-04, CR-01 | Small, changes the comparison added by CR-01 | Agreed 2026-12-23 | Not started |
 
 The impact is described in the [change analysis](ChangeAnalysis.md). The requirement statements change when each request is implemented.
 
@@ -556,3 +558,4 @@ The impact is described in the [change analysis](ChangeAnalysis.md). The require
 | 0.7 | 2026-12-23 | Efe Şamil Sarıgül | Linked the SR-03 tests and the DEF-02 fix from K-16, updated the code baseline to `e660522` | Draft |
 | 0.8 | 2026-12-23 | Efe Şamil Sarıgül | Added assumptions and development requirements, corrected the baseline revision and status definitions, noted the missing requirement for an unknown reference | Draft |
 | 0.9 | 2026-12-23 | Efe Şamil Sarıgül | Handled the independent review: explained technical terms, added SR-13, Q10 and Q11 and the related assumptions. Updated NFR-03 after K-15 and the CR-01 status | Draft |
+| 1.0 | 2026-12-23 | Efe Şamil Sarıgül | First baseline. Marked requirements covered by client decisions as Validated, recorded the answers to Q10 and Q11 and added CR-03 and CR-04 | Baseline |
