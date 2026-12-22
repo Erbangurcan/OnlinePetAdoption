@@ -1,0 +1,8 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  OnlinePetAdoption.Web -> C:\Users\Ayca\OnlinePetAdoption\src\OnlinePetAdoption.Web\bin\Debug\net10.0\OnlinePetAdoption.Web.dll
+  OnlinePetAdoption.Tests -> C:\Users\Ayca\OnlinePetAdoption\tests\OnlinePetAdoption.Tests\bin\Debug\net10.0\OnlinePetAdoption.Tests.dll
+Test run for C:\Users\Ayca\OnlinePetAdoption\tests\OnlinePetAdoption.Tests\bin\Debug\net10.0\OnlinePetAdoption.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    42, Skipped:     0, Total:    42, Duration: 2 s - OnlinePetAdoption.Tests.dll (net10.0)
