@@ -5,10 +5,10 @@
 - Project: Online Pet Adoption Site (Topic 16)
 - Methodology: Kanban
 - Work item: K-03 - Validate the first requirements baseline
-- Version: 0.7
+- Version: 0.8
 - Status: Draft. Simulated client decisions are recorded. Independent review is pending.
 - Prepared by: Efe Şamil Sarıgül
-- Baseline revision of the code: `main` at `c7f8826`
+- Baseline revision of the code: `main` at `e660522`
 
 ## 2. Introduction
 
@@ -40,8 +40,8 @@ Simulated client decisions were recorded on 22 December 2026 in K-13 (`docs/Vali
 
 ### 2.4 Status Values
 
-- Draft: proposed, not validated with the client
-- Draft (implemented): proposed, implemented and covered by tests on `main`
+- Draft: not yet confirmed by both the client and the independent review
+- Draft (implemented): as Draft, but implemented and covered by tests on `main`
 - Validated: confirmed by the client and the independent review
 
 ### 2.5 Glossary
@@ -78,6 +78,14 @@ The system has a web interface for people and a health endpoint for operators. I
 ### 2.7 Architecture
 
 Responsibilities, component interfaces and the main design decisions are in [Architecture.md](Architecture.md).
+
+### 2.8 Assumptions
+
+- All records are synthetic. Applicant IDs are demo values and are not verified.
+- One application instance runs at a time (AD-01 and AD-02 in [Architecture.md](Architecture.md)).
+- Applicants have no account. A person who has the application link may open the receipt (Q7).
+- Applicant IDs that differ only in letter case count as different applicants. This was not answered in the client session.
+- An applicant may apply again after a rejection. This was not decided in the client session.
 
 ## 3. Stakeholders
 
@@ -353,6 +361,16 @@ The targets below are proposals for validation.
 - Version: 0.4
 - Verification Method: Automated concurrent integration test
 
+### 6.1 Development Requirements
+
+These apply to how the team works, not to what users see. They come from the course brief.
+
+| ID | Statement | Priority | Verification |
+|---|---|---|---|
+| DR-01 | Every change to `main` shall go through a pull request approved by another team member. | High | Branch protection on `main`, pull request history |
+| DR-02 | A pull request shall be merged only after the build and all automated tests pass. | High | Required check in GitHub Actions |
+| DR-03 | A change to a core business rule shall start with a failing test. | High | Red and Green commits, records in `docs/tdd` |
+
 ## 7. Business Rules
 
 | ID | Rule | Related requirements |
@@ -484,6 +502,8 @@ The answers come from the simulated client session of 22 December 2026.
 | Q8 | Who may suspend or reopen an animal, and what happens to its open cases? | Authorized staff. Open cases are kept, but cannot be approved until the animal is reopened (CR-02, not implemented) | SR-01, SR-08 |
 | Q9 | Can the same applicant apply twice for the same animal? | No, only one active application (CR-01, not implemented) | SR-04 |
 
+Not asked: what an unknown application reference should return. The code returns 404 (decision table row 2), but no system requirement states it yet. For staff decisions it is tested in `Approve_ByStaff_ShowsApprovedOnTheReceipt`.
+
 Models are in [Models.md](Models.md).
 
 Details, unanswered points and limitations are in the K-13 record.
@@ -514,3 +534,4 @@ The impact is described in the [change analysis](ChangeAnalysis.md). The require
 | 0.5 | 2026-12-22 | Efe Şamil Sarıgül | Added glossary, interfaces and a link to the architecture. Updated evidence for SR-11, SR-12, NFR-01, NFR-03 and T6 to `main` at `2ac1e38`. Clarified in SR-03 that the length is counted after spaces at both ends are removed (question from Ayça in #33) | Draft |
 | 0.6 | 2026-12-22 | Efe Şamil Sarıgül | Recorded the simulated client answers to Q4–Q9 and added the change request log with CR-01 and CR-02 | Draft |
 | 0.7 | 2026-12-23 | Efe Şamil Sarıgül | Linked the SR-03 tests and the DEF-02 fix from K-16, updated the code baseline to `e660522` | Draft |
+| 0.8 | 2026-12-23 | Efe Şamil Sarıgül | Added assumptions and development requirements, corrected the baseline revision and status definitions, noted the missing requirement for an unknown reference | Draft |
