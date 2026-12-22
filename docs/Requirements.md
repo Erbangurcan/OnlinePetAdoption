@@ -5,7 +5,7 @@
 - Project: Online Pet Adoption Site (Topic 16)
 - Methodology: Kanban
 - Work item: K-03 - Validate the first requirements baseline
-- Version: 0.6
+- Version: 0.7
 - Status: Draft. Simulated client decisions are recorded. Independent review is pending.
 - Prepared by: Efe Şamil Sarıgül
 - Baseline revision of the code: `main` at `c7f8826`
@@ -27,7 +27,7 @@ Out of scope: automated applicant scoring, external identity verification, payme
 | D1 | Course brief, Topic 16 |
 | D3 | [Kickoff](OnlinePetAdoption_Kickoff.md) |
 | K-01 | [Requirements and decision register](RequirementsDecisions.md), [stakeholder analysis](StakeholderAnalysis.md), [document analysis](DocumentAnalysis.md) |
-| CODE | Implementation and tests on `main` at `2ac1e38` |
+| CODE | Implementation and tests on `main` at `e660522` |
 | SCN | Walkthroughs A, B and C in the [client scenario](ClientScenario.md) |
 
 Simulated client decisions were recorded on 22 December 2026 in K-13 (`docs/ValidationEvidence.md`, [PR #29](https://github.com/Erbangurcan/OnlinePetAdoption/pull/29)). A team member played the client role with AI assistance. The independent review is still pending, so every requirement stays Draft.
@@ -193,9 +193,9 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Rationale: Every application must belong to an identifiable applicant.
 - Priority: High
 - Dependencies: SR-02
-- Status: Draft (implemented, except that the length is still checked before spaces are removed; fix and tests in K-16)
-- Version: 0.5
-- Verification Method: Automated web test to be added
+- Status: Draft (implemented, padded IDs fixed in K-16 as DEF-02)
+- Version: 0.7
+- Verification Method: `Submit_WithInvalidApplicantId_ShowsErrorAndStoresNothing`, `Submit_WithApplicantIdAtValidLength_IsStoredAfterRestart`, `Submit_With64CharactersAndASpaceOnEachSide_IsStoredAs64Characters`
 
 ### SR-04
 - Statement: The system shall give each accepted application a unique reference and the status Submitted.
@@ -459,7 +459,7 @@ Scenarios are the walkthroughs in the [client scenario](ClientScenario.md). Test
 |---|---|---|
 | UR-01, SR-01 | A step 1, B step 1 | `Catalog_ListsAnimalsAndLinksOnlyAvailableAnimalsToApplicationForms` |
 | UR-02, SR-02 | B steps 2–3 | `Submit_ForUnavailableAnimal_RejectsWithoutSaving`, `SubmitUnavailableApplication_RejectsWithoutSaving` |
-| SR-03 | A expected outcome (blank ID) | Missing, planned in K-16 |
+| SR-03 | A expected outcome (blank ID) | `Submit_WithInvalidApplicantId_ShowsErrorAndStoresNothing`, `Submit_WithApplicantIdAtValidLength_IsStoredAfterRestart`, `Submit_With64CharactersAndASpaceOnEachSide_IsStoredAs64Characters` |
 | SR-04 | A step 2 | `Submit_ForAvailableAnimal_SavesApplicationAsSubmitted` |
 | UR-03, SR-05, NFR-03 | A steps 2–3 (restart) | `SubmitAvailableApplication_CanReadSubmittedReceiptAfterRestart` |
 | SR-06 | C (authorized reviewers) | `SignIn_WithInvalidCredentials_DoesNotOpenStaffPages` |
@@ -513,3 +513,4 @@ The impact is described in the [change analysis](ChangeAnalysis.md). The require
 | 0.4 | 2026-12-18 | Efe Şamil Sarıgül | Linked each requirement to its scenario and test, updated status after K-06A was merged (`c7f8826`) | Draft |
 | 0.5 | 2026-12-22 | Efe Şamil Sarıgül | Added glossary, interfaces and a link to the architecture. Updated evidence for SR-11, SR-12, NFR-01, NFR-03 and T6 to `main` at `2ac1e38`. Clarified in SR-03 that the length is counted after spaces at both ends are removed (question from Ayça in #33) | Draft |
 | 0.6 | 2026-12-22 | Efe Şamil Sarıgül | Recorded the simulated client answers to Q4–Q9 and added the change request log with CR-01 and CR-02 | Draft |
+| 0.7 | 2026-12-23 | Efe Şamil Sarıgül | Linked the SR-03 tests and the DEF-02 fix from K-16, updated the code baseline to `e660522` | Draft |
