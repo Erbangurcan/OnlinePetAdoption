@@ -5,8 +5,8 @@
 - Project: Online Pet Adoption Site (Topic 16)
 - Methodology: Kanban
 - Work item: K-03 - Validate the first requirements baseline
-- Version: 0.5
-- Status: Draft. Client validation and independent review are pending.
+- Version: 0.6
+- Status: Draft. Simulated client decisions are recorded. Independent review is pending.
 - Prepared by: Efe Şamil Sarıgül
 - Baseline revision of the code: `main` at `c7f8826`
 
@@ -30,7 +30,7 @@ Out of scope: automated applicant scoring, external identity verification, payme
 | CODE | Implementation and tests on `main` at `2ac1e38` |
 | SCN | Walkthroughs A, B and C in the [client scenario](ClientScenario.md) |
 
-The client interview and the independent review are still pending in K-01. No requirement in this version cites client feedback. Every requirement stays Draft until it is validated.
+Simulated client decisions were recorded on 22 December 2026 in K-13 (`docs/ValidationEvidence.md`, [PR #29](https://github.com/Erbangurcan/OnlinePetAdoption/pull/29)). A team member played the client role with AI assistance. The independent review is still pending, so every requirement stays Draft.
 
 ### 2.3 Classification
 
@@ -122,7 +122,7 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Rationale: Applicants need a clear outcome.
 - Priority: Medium
 - Dependencies: UR-02
-- Status: Draft (implemented without ownership check, see Q7)
+- Status: Draft (implemented, access by reference agreed in Q7)
 - Version: 0.2
 - Verification Method: Acceptance test
 
@@ -438,7 +438,7 @@ Rows are checked in order against the stored state. A refused operation changes 
 | T3 | Reject A while B is pending for the same animal | Only A changes, animal stays Available | SR-11 | Covered by `Reject_ByStaff_ChangesSubmittedApplicationToRejected` |
 | T4 | Two authorized approvals race for one animal | One succeeds, one placement, competitor Closed, also after restart | SR-10, SR-11, NFR-04 | Covered by service tests (100 concurrent runs) and the restart test |
 | T5 | Retry approval after placement, race a new submission against placement | No second placement, no new pending case survives | SR-10 | Covered by service tests and the web restart test |
-| T6 | Read history after a decision and restart | Staff see ordered events with reviewer and time, applicants do not see the reviewer | SR-12 | Covered by web tests, including two applicants for one animal. A person who knows a reference can still open that receipt (Q7) |
+| T6 | Read history after a decision and restart | Staff see ordered events with reviewer and time, applicants do not see the reviewer | SR-12 | Covered by web tests, including two applicants for one animal. A person who knows a reference can open that receipt, as agreed in Q7 |
 
 ## 12. Traceability
 
@@ -473,24 +473,37 @@ Scenarios are the walkthroughs in the [client scenario](ClientScenario.md). Test
 
 ## 13. Open Questions
 
-| ID | Question | Current assumption | Affects |
+The answers come from the simulated client session of 22 December 2026.
+
+| ID | Question | Answer | Affects |
 |---|---|---|---|
-| Q4 | How does the shelter grant and revoke staff access? | Accounts from configuration | SR-06 |
-| Q5 | Does approval immediately finalize placement? | Yes (DEC-01) | SR-09 |
-| Q6 | What happens to other pending applications after placement? | Closed with a reason (DEC-02) | SR-11 |
-| Q7 | Which events can applicants see, and how is ownership checked? | Own status by reference, no ownership check yet | UR-03, SR-12 |
-| Q8 | Who may suspend or reopen an animal, and what happens to its open cases? | Not supported, transitions refused | SR-01, SR-08 |
-| Q9 | Can the same applicant apply twice for the same animal? | Allowed in the current code | SR-04 |
+| Q4 | How does the shelter grant and revoke staff access? | The system administrator opens and closes accounts. Implemented through configuration | SR-06 |
+| Q5 | Does approval immediately finalize placement? | Yes, confirmed (DEC-01) | SR-09 |
+| Q6 | What happens to other pending applications after placement? | Closed automatically, confirmed (DEC-02). The reason text was not discussed | SR-11 |
+| Q7 | Which events can applicants see, and how is ownership checked? | Status and limited history for anyone who has the link. Staff identities for staff only | UR-03, SR-12 |
+| Q8 | Who may suspend or reopen an animal, and what happens to its open cases? | Authorized staff. Open cases are kept, but cannot be approved until the animal is reopened (CR-02, not implemented) | SR-01, SR-08 |
+| Q9 | Can the same applicant apply twice for the same animal? | No, only one active application (CR-01, not implemented) | SR-04 |
 
 Models are in [Models.md](Models.md).
 
-Client answers will be recorded in the [client scenario](ClientScenario.md) and reflected here with a new version.
+Details, unanswered points and limitations are in the K-13 record.
 
 ## 14. AI Assistance
 
 AI assistance was used to compare the K-01 register with the code and tests and to draft the requirement entries. The content was checked against the sources listed in Section 2.2. AI-drafted text does not count as client feedback.
 
 ## 15. Change History
+
+### 15.1 Change Requests
+
+| ID | Requester | Reason | Affected requirements | Impact | Decision | Implementation |
+|---|---|---|---|---|---|---|
+| CR-01 One active application per applicant and animal | Raised by Efe in K-13, agreed in the simulated client role | Duplicates add noise to the staff queue | SR-04, FS-01, decision table | Small, changes an implemented rule, no data format change | Agreed 2026-12-22 | Not started (K-07) |
+| CR-02 Temporarily close an animal to applications | Raised by Efe in K-13, agreed in the simulated client role with open cases kept | Staff cannot stop new applications without a placement | SR-01, SR-08, BR-01, state model | Medium to high, needs stored availability and a new data format | Agreed 2026-12-22 | Not started |
+
+The impact is described in the [change analysis](ChangeAnalysis.md). The requirement statements change when each request is implemented.
+
+### 15.2 Versions
 
 | Version | Date | Author | Description | Status |
 |---|---|---|---|---|
@@ -499,3 +512,4 @@ AI assistance was used to compare the K-01 register with the code and tests and 
 | 0.3 | 2026-12-18 | Efe Şamil Sarıgül | Added form-based specifications FS-01 and FS-02 and linked the models | Draft |
 | 0.4 | 2026-12-18 | Efe Şamil Sarıgül | Linked each requirement to its scenario and test, updated status after K-06A was merged (`c7f8826`) | Draft |
 | 0.5 | 2026-12-22 | Efe Şamil Sarıgül | Added glossary, interfaces and a link to the architecture. Updated evidence for SR-11, SR-12, NFR-01, NFR-03 and T6 to `main` at `2ac1e38`. Clarified in SR-03 that the length is counted after spaces at both ends are removed (question from Ayça in #33) | Draft |
+| 0.6 | 2026-12-22 | Efe Şamil Sarıgül | Recorded the simulated client answers to Q4–Q9 and added the change request log with CR-01 and CR-02 | Draft |
