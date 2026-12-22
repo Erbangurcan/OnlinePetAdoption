@@ -45,6 +45,13 @@ public sealed class ApplyModel(AdoptionApplicationService service) : PageModel
             var application = service.Submit(new AdoptionAnimal(animal.Id, animal.IsAvailable), ApplicantId.Trim());
             return RedirectToPage("/Application", new { id = application.Id });
         }
+        catch (DuplicateApplicationException)
+        {
+            ModelState.AddModelError(
+                string.Empty, $"You already have an active application for {animal.Name}.");
+            Response.StatusCode = StatusCodes.Status409Conflict;
+            return Page();
+        }
         catch (InvalidOperationException)
         {
             Response.StatusCode = StatusCodes.Status409Conflict;
