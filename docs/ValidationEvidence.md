@@ -2,7 +2,7 @@
 
 - Card: K-13 ([#25](https://github.com/Erbangurcan/OnlinePetAdoption/issues/25)). Owner: Efe.
 - Requirements under validation: [Requirements.md](Requirements.md) version 0.4 and [Models.md](Models.md) version 0.2 on `main`.
-- Status: **Prepared. Client feedback and independent review are pending.** Nothing below is claimed as feedback until a dated entry is recorded.
+- Status: **Simulated client decisions recorded on 22 December 2026 (section 4). Independent review is pending.**
 
 ## 1. Walkthrough: competing applications and staff approval
 
@@ -21,8 +21,8 @@ Run on a local test instance of `main` with synthetic data. Use synthetic applic
 
 | ID | Potential change | Why it comes up | Affected requirements | Status |
 |---|---|---|---|---|
-| CR-01 | Refuse a second Submitted application from the same applicant for the same animal. | Q9: the current code allows duplicates, which adds noise to the staff queue. | SR-04, FS-01, decision table row 5, Q9 | Pending client decision |
-| CR-02 | Let staff mark an available animal as unavailable (for example for medical care) and close its Submitted applications with a reason. | Q8: suspension is not supported, so staff cannot stop new applications without a placement. | SR-01, SR-11, state model, Q8 | Pending client decision |
+| CR-01 | Refuse a second Submitted application from the same applicant for the same animal. | Q9: the current code allows duplicates, which adds noise to the staff queue. | SR-04, FS-01, decision table row 5, Q9 | Agreed on 22 December 2026, not implemented |
+| CR-02 | Let staff temporarily close an animal to new applications (for example for medical care). Its Submitted applications are kept, and cannot be approved until the animal is reopened. The first proposal was to close them. | Q8: suspension is not supported, so staff cannot stop new applications without a placement. | SR-01, SR-08, BR-01, state model, Q8 | Agreed with this change on 22 December 2026, not implemented |
 
 Only confirmed changes go to K-07 ([#12](https://github.com/Erbangurcan/OnlinePetAdoption/issues/12)) with the affected rule and acceptance criterion.
 
@@ -45,7 +45,27 @@ Ask each question before showing the team's current assumption. The IDs refer to
 
 | Date | Participant and role | Format | Questions covered | Findings | Decisions | Open items |
 |---|---|---|---|---|---|---|
-| Pending | Not confirmed (Adoption Coordinator role) | – | – | No feedback recorded | – | Q4–Q9, CR-01, CR-02 |
+| 2026-12-22 | Erban Gürcan, team member, in the Adoption Coordinator role | Written exchange with AI assistance. Erban evaluated and approved the answers. | Q4–Q9, CR-01, CR-02 | See the decisions below | CR-01 and CR-02 agreed | Listed below |
+
+Efe had the final decisions by 23:37 and the last three answers by 23:58 (message times). The exact time of the session was not recorded.
+
+| ID | Decision |
+|---|---|
+| Q4 | Only authorized staff approve or reject. The system administrator opens and closes staff accounts. |
+| Q5 | Staff approval finalizes the placement. An earlier draft answer, which finalized it at handover, was withdrawn. |
+| Q6 | Approval closes the other pending applications for the same animal automatically. |
+| Q7 | Anyone who has the unique application link can see the status and limited history. Staff identities are shown to authorized staff only. |
+| Q8, CR-02 | Authorized staff can temporarily close an animal to applications. Existing applications are kept, but cannot be approved until the animal is reopened. |
+| Q9, CR-01 | The same applicant cannot have more than one active application for the same animal. |
+| Confirmed rules | The catalog shows name, species, description and availability (SR-01). An unavailable animal receives no new applications (SR-02). |
+
+Not answered, so the team's assumption stays in use:
+
+- CR-01: whether IDs that differ only in letter case are the same applicant. Assumption: IDs are compared exactly.
+- CR-01: applying again after a rejection. An earlier draft answer proposed a 30-day wait, but the final decisions do not include it. Assumption: allowed, because a rejected application is not active.
+- CR-02: the text an applicant sees while the animal is closed.
+
+Limitation: the client role was played by a team member who also worked on the requirements, and AI assistance was used. This session is therefore not outside feedback and does not count as the independent review in section 5.
 
 ## 5. Independent requirements review
 
@@ -53,7 +73,7 @@ The reviewer must not have written the requirements. Send the named revision and
 
 | Date | Reviewer role | Revision | Finding | Decision and rationale | Follow-up |
 |---|---|---|---|---|---|
-| Pending | Not arranged | Requirements.md 0.4 | No findings recorded | – | – |
+| Pending | Not arranged | Requirements.md 0.6 | No findings recorded | – | – |
 
 ## 6. Links
 
