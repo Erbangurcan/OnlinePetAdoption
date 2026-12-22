@@ -5,10 +5,10 @@
 - Project: Online Pet Adoption Site (Topic 16)
 - Methodology: Kanban
 - Work item: K-03 - Validate the first requirements baseline
-- Version: 0.8
-- Status: Draft. Simulated client decisions are recorded. Independent review is pending.
+- Version: 0.9
+- Status: Draft. Simulated client decisions and an independent readability review are recorded.
 - Prepared by: Efe Şamil Sarıgül
-- Baseline revision of the code: `main` at `e660522`
+- Baseline revision of the code: `main` at `cfb1054`
 
 ## 2. Introduction
 
@@ -27,10 +27,10 @@ Out of scope: automated applicant scoring, external identity verification, payme
 | D1 | Course brief, Topic 16 |
 | D3 | [Kickoff](OnlinePetAdoption_Kickoff.md) |
 | K-01 | [Requirements and decision register](RequirementsDecisions.md), [stakeholder analysis](StakeholderAnalysis.md), [document analysis](DocumentAnalysis.md) |
-| CODE | Implementation and tests on `main` at `e660522` |
+| CODE | Implementation and tests on `main` at `cfb1054` |
 | SCN | Walkthroughs A, B and C in the [client scenario](ClientScenario.md) |
 
-Simulated client decisions were recorded on 22 December 2026 in K-13 (`docs/ValidationEvidence.md`, [PR #29](https://github.com/Erbangurcan/OnlinePetAdoption/pull/29)). A team member played the client role with AI assistance. The independent review is still pending, so every requirement stays Draft.
+Simulated client decisions were recorded on 22 December 2026 in K-13 (`docs/ValidationEvidence.md`, [PR #29](https://github.com/Erbangurcan/OnlinePetAdoption/pull/29)). A team member played the client role with AI assistance. A reviewer from outside the team commented on version 0.8 on 23 December 2026 (section 5 of the same record). Every requirement stays Draft until the client role confirms the record and answers Q10 and Q11.
 
 ### 2.3 Classification
 
@@ -59,6 +59,11 @@ Simulated client decisions were recorded on 22 December 2026 in K-13 (`docs/Vali
 | Competing application | Another Submitted application for the same animal |
 | Closed | Final status of a competing application after the animal is placed. It is not a rejection |
 | Available, Unavailable, Adopted | Animal states: open for applications, not open, or placed |
+| HTTP 404 | The answer of a web server when the requested page or record does not exist |
+| HTTP 409 | The answer of a web server when a request is refused because it conflicts with the current state, for example an adopted animal |
+| JSON file | The text file in which the application stores its records |
+| PR (pull request) | A proposed change that another team member reviews before it is accepted |
+| CI | Automatic build and tests that run for every proposed change |
 
 ### 2.6 Interfaces
 
@@ -84,8 +89,10 @@ Responsibilities, component interfaces and the main design decisions are in [Arc
 - All records are synthetic. Applicant IDs are demo values and are not verified.
 - One application instance runs at a time (AD-01 and AD-02 in [Architecture.md](Architecture.md)).
 - Applicants have no account. A person who has the application link may open the receipt (Q7).
-- Applicant IDs that differ only in letter case count as different applicants. This was not answered in the client session.
+- Applicant IDs that differ only in letter case count as different applicants. This was not answered in the client session (Q11).
 - An applicant may apply again after a rejection. This was not decided in the client session.
+- Applicants open their link to see the result, because notifications are out of scope.
+- A placement cannot be undone in the system, for example when the adopter does not come (Q10).
 
 ## 3. Stakeholders
 
@@ -313,6 +320,18 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Version: 0.5
 - Verification Method: T6, `DecisionHistory_AfterRestart_NamesTheReviewerOnlyToStaff`, `ApplicationHistory_DisplaysEventsInChronologicalOrderAfterRestart`, `TwoApplicantsForOneAnimal_AfterApprovalAndRestart_EachReceiptShowsOnlyItsOwnOrderedEvents`
 
+### SR-13
+- Statement: The system shall answer a request for an unknown application reference with HTTP 404, without showing details of any application and without changing stored data.
+- Classification: System, Functional
+- Refines: UR-03, UR-04
+- Source: Decision table row 2, IR-08 in the independent review, CODE
+- Rationale: A mistyped or invented reference needs a clear and safe answer.
+- Priority: Medium
+- Dependencies: SR-04
+- Status: Draft (implemented, the receipt page has no automated test yet)
+- Version: 0.9
+- Verification Method: `Approve_ByStaff_ShowsApprovedOnTheReceipt` for staff decisions, web test for the receipt page to be added
+
 ## 6. Non-Functional Requirements
 
 The targets below are proposals for validation.
@@ -346,9 +365,9 @@ The targets below are proposals for validation.
 - Rationale: Records must survive restarts and redeployments.
 - Priority: Medium
 - Dependencies: SR-05
-- Status: Draft (single restarts are tested, the ten-restart check is planned in K-15)
-- Version: 0.5
-- Verification Method: Automated restart test
+- Status: Draft (measured in K-15: no change after ten restarts)
+- Version: 0.9
+- Verification Method: `SavedApplicationsAndDecisions_AfterTenRestarts_StayUnchanged`, [results](ReliabilityResults.md)
 
 ### NFR-04 - Data Integrity
 - Statement: In 100 repeated runs of two concurrent approvals for the same animal, exactly one approval shall succeed and at most one placement shall be stored.
@@ -400,7 +419,7 @@ Rows are checked in order against the stored state. A refused operation changes 
 | Priority | Condition | Result | Requirement |
 |---|---|---|---|
 | 1 | Decision without staff authority | Deny before disclosing case details | SR-07 |
-| 2 | Animal or application does not exist | Missing-record result (404) | SR-02 |
+| 2 | Animal or application does not exist | Missing-record result (404) | SR-02, SR-13 |
 | 3 | Submission with invalid input | Validation error | SR-03 |
 | 4 | Animal unavailable, adopted or already placed | Refuse (409) | SR-02, SR-10 |
 | 5 | Valid submission for an available animal | Create one Submitted case, return its reference | SR-04 |
@@ -479,7 +498,7 @@ Scenarios are the walkthroughs in the [client scenario](ClientScenario.md). Test
 | UR-02, SR-02 | B steps 2–3 | `Submit_ForUnavailableAnimal_RejectsWithoutSaving`, `SubmitUnavailableApplication_RejectsWithoutSaving` |
 | SR-03 | A expected outcome (blank ID) | `Submit_WithInvalidApplicantId_ShowsErrorAndStoresNothing`, `Submit_WithApplicantIdAtValidLength_IsStoredAfterRestart`, `Submit_With64CharactersAndASpaceOnEachSide_IsStoredAs64Characters` |
 | SR-04 | A step 2 | `Submit_ForAvailableAnimal_SavesApplicationAsSubmitted` |
-| UR-03, SR-05, NFR-03 | A steps 2–3 (restart) | `SubmitAvailableApplication_CanReadSubmittedReceiptAfterRestart` |
+| UR-03, SR-05, NFR-03 | A steps 2–3 (restart) | `SubmitAvailableApplication_CanReadSubmittedReceiptAfterRestart`, `SavedApplicationsAndDecisions_AfterTenRestarts_StayUnchanged` |
 | SR-06 | C (authorized reviewers) | `SignIn_WithInvalidCredentials_DoesNotOpenStaffPages` |
 | UR-04, SR-07, NFR-02 | C step 1 | `Decision_ByApplicant_IsRefusedWithoutDisclosingTheCase`, `Approve_ByNonStaff_IsRefusedAndLeavesApplicationSubmitted` |
 | SR-08 | C step 3 (retry) | `Approve_AfterRejection_ReturnsConflictAndStaysRejectedAfterRestart`, `Decisions_ForApprovedApplication_AreRefused` |
@@ -487,11 +506,12 @@ Scenarios are the walkthroughs in the [client scenario](ClientScenario.md). Test
 | SR-10, NFR-04 | C steps 2–3 | `ConcurrentApprovals_ForTheSameAnimal_CreateExactlyOnePlacement`, `Placement_AfterRestart_StillBlocksNewApplicationsAndApprovals` |
 | SR-11 | C steps 2 and 4 | `Approve_ClosesOtherSubmittedApplicationsForTheSameAnimalOnly`, `Reject_ByStaff_ChangesSubmittedApplicationToRejected`, `Receipt_ForApplicationClosedByPlacement_ShowsReasonAsClosed`, `StaffPage_ForApplicationClosedByPlacement_ShowsReasonAsClosed` |
 | UR-06, SR-12 | None yet (T6) | `DecisionHistory_AfterRestart_NamesTheReviewerOnlyToStaff`, `ApplicationHistory_DisplaysEventsInChronologicalOrderAfterRestart`, `TwoApplicantsForOneAnimal_AfterApprovalAndRestart_EachReceiptShowsOnlyItsOwnOrderedEvents` |
+| SR-13 | None | `Approve_ByStaff_ShowsApprovedOnTheReceipt` (staff decisions), receipt page missing |
 | NFR-01 | None | [Catalog timing script](../scripts/catalog_performance.py) and [local results](CatalogPerformance.md) |
 
 ## 13. Open Questions
 
-The answers come from the simulated client session of 22 December 2026.
+The answers to Q4–Q9 come from the simulated client session of 22 December 2026. Q10 and Q11 come from the independent review.
 
 | ID | Question | Answer | Affects |
 |---|---|---|---|
@@ -500,9 +520,9 @@ The answers come from the simulated client session of 22 December 2026.
 | Q6 | What happens to other pending applications after placement? | Closed automatically, confirmed (DEC-02). The reason text was not discussed | SR-11 |
 | Q7 | Which events can applicants see, and how is ownership checked? | Status and limited history for anyone who has the link. Staff identities for staff only | UR-03, SR-12 |
 | Q8 | Who may suspend or reopen an animal, and what happens to its open cases? | Authorized staff. Open cases are kept, but cannot be approved until the animal is reopened (CR-02, not implemented) | SR-01, SR-08 |
-| Q9 | Can the same applicant apply twice for the same animal? | No, only one active application (CR-01, not implemented) | SR-04 |
-
-Not asked: what an unknown application reference should return. The code returns 404 (decision table row 2), but no system requirement states it yet. For staff decisions it is tested in `Approve_ByStaff_ShowsApprovedOnTheReceipt`.
+| Q9 | Can the same applicant apply twice for the same animal? | No, only one active application (CR-01, in review in [PR #40](https://github.com/Erbangurcan/OnlinePetAdoption/pull/40)) | SR-04 |
+| Q10 | What happens if the approved applicant does not come or withdraws? Can staff make the animal available again, and what happens to the closed applications? | Open. Today a placement is final and cannot be undone | SR-09, SR-11, state model |
+| Q11 | Are applicant IDs that differ only in letter case the same applicant? | Open. Assumption: different | SR-03, SR-04 |
 
 Models are in [Models.md](Models.md).
 
@@ -518,7 +538,7 @@ AI assistance was used to compare the K-01 register with the code and tests and 
 
 | ID | Requester | Reason | Affected requirements | Impact | Decision | Implementation |
 |---|---|---|---|---|---|---|
-| CR-01 One active application per applicant and animal | Raised by Efe in K-13, agreed in the simulated client role | Duplicates add noise to the staff queue | SR-04, FS-01, decision table | Small, changes an implemented rule, no data format change | Agreed 2026-12-22 | Not started (K-07) |
+| CR-01 One active application per applicant and animal | Raised by Efe in K-13, agreed in the simulated client role | Duplicates add noise to the staff queue | SR-04, FS-01, decision table | Small, changes an implemented rule, no data format change | Agreed 2026-12-22 | In review, [PR #40](https://github.com/Erbangurcan/OnlinePetAdoption/pull/40) (K-07) |
 | CR-02 Temporarily close an animal to applications | Raised by Efe in K-13, agreed in the simulated client role with open cases kept | Staff cannot stop new applications without a placement | SR-01, SR-08, BR-01, state model | Medium to high, needs stored availability and a new data format | Agreed 2026-12-22 | Not started |
 
 The impact is described in the [change analysis](ChangeAnalysis.md). The requirement statements change when each request is implemented.
@@ -535,3 +555,4 @@ The impact is described in the [change analysis](ChangeAnalysis.md). The require
 | 0.6 | 2026-12-22 | Efe Şamil Sarıgül | Recorded the simulated client answers to Q4–Q9 and added the change request log with CR-01 and CR-02 | Draft |
 | 0.7 | 2026-12-23 | Efe Şamil Sarıgül | Linked the SR-03 tests and the DEF-02 fix from K-16, updated the code baseline to `e660522` | Draft |
 | 0.8 | 2026-12-23 | Efe Şamil Sarıgül | Added assumptions and development requirements, corrected the baseline revision and status definitions, noted the missing requirement for an unknown reference | Draft |
+| 0.9 | 2026-12-23 | Efe Şamil Sarıgül | Handled the independent review: explained technical terms, added SR-13, Q10 and Q11 and the related assumptions. Updated NFR-03 after K-15 and the CR-01 status | Draft |
