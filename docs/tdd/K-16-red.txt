@@ -1,0 +1,26 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  OnlinePetAdoption.Web -> C:\Users\Ayca\OnlinePetAdoption\src\OnlinePetAdoption.Web\bin\Debug\net10.0\OnlinePetAdoption.Web.dll
+C:\Users\Ayca\OnlinePetAdoption\tests\OnlinePetAdoption.Tests\PlacementServiceTests.cs(81,18): warning xUnit1031: Test methods should not use blocking task operations, as they can cause deadlocks. Use an async test method and await instead. (https://xunit.net/xunit.analyzers/rules/xUnit1031) [C:\Users\Ayca\OnlinePetAdoption\tests\OnlinePetAdoption.Tests\OnlinePetAdoption.Tests.csproj]
+  OnlinePetAdoption.Tests -> C:\Users\Ayca\OnlinePetAdoption\tests\OnlinePetAdoption.Tests\bin\Debug\net10.0\OnlinePetAdoption.Tests.dll
+Test run for C:\Users\Ayca\OnlinePetAdoption\tests\OnlinePetAdoption.Tests\bin\Debug\net10.0\OnlinePetAdoption.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+  Failed OnlinePetAdoption.Tests.ApplicantIdValidationTests.ApplicationForm_DoesNotLimitRawInputTo64Characters [47 ms]
+  Error Message:
+   Assert.DoesNotContain() Failure: Sub-string found
+                ↓ (pos 7)
+String: "<input maxlength="64" autocomplete="off" "···
+Found:  "maxlength"
+  Stack Trace:
+     at OnlinePetAdoption.Tests.ApplicantIdValidationTests.ApplicationForm_DoesNotLimitRawInputTo64Characters() in C:\Users\Ayca\OnlinePetAdoption\tests\OnlinePetAdoption.Tests\ApplicantIdValidationTests.cs:line 112
+--- End of stack trace from previous location ---
+  Failed OnlinePetAdoption.Tests.ApplicantIdValidationTests.Submit_With64CharactersAndASpaceOnEachSide_IsStoredAs64Characters [66 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Found
+Actual:   OK
+  Stack Trace:
+     at OnlinePetAdoption.Tests.ApplicantIdValidationTests.Submit_With64CharactersAndASpaceOnEachSide_IsStoredAs64Characters() in C:\Users\Ayca\OnlinePetAdoption\tests\OnlinePetAdoption.Tests\ApplicantIdValidationTests.cs:line 99
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:     2, Passed:    40, Skipped:     0, Total:    42, Duration: 2 s - OnlinePetAdoption.Tests.dll (net10.0)

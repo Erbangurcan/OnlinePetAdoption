@@ -7,12 +7,22 @@ namespace OnlinePetAdoption.Web.Pages;
 
 public sealed class ApplyModel(AdoptionApplicationService service) : PageModel
 {
+    public const int MaxApplicantIdLength = 64;
+
+    private string applicantId = string.Empty;
+
     public ShelterAnimal Animal { get; private set; } = null!;
 
+    // SR-03 applies to the trimmed ID, which is the ID that is stored (DEF-02).
+    // The length is checked in OnPost so that the form does not get a
+    // maxlength attribute that would count surrounding spaces.
     [BindProperty]
     [Required(ErrorMessage = "Enter an applicant ID.")]
-    [StringLength(64, ErrorMessage = "Use at most 64 characters.")]
-    public string ApplicantId { get; set; } = string.Empty;
+    public string ApplicantId
+    {
+        get => applicantId;
+        set => applicantId = value?.Trim() ?? string.Empty;
+    }
 
     public IActionResult OnGet(int animalId)
     {
@@ -35,6 +45,12 @@ public sealed class ApplyModel(AdoptionApplicationService service) : PageModel
         }
 
         Animal = animal;
+        if (ApplicantId.Length > MaxApplicantIdLength)
+        {
+            ModelState.AddModelError(
+                nameof(ApplicantId), $"Use at most {MaxApplicantIdLength} characters.");
+        }
+
         if (!ModelState.IsValid)
         {
             return Page();
@@ -42,7 +58,7 @@ public sealed class ApplyModel(AdoptionApplicationService service) : PageModel
 
         try
         {
-            var application = service.Submit(new AdoptionAnimal(animal.Id, animal.IsAvailable), ApplicantId.Trim());
+            var application = service.Submit(new AdoptionAnimal(animal.Id, animal.IsAvailable), ApplicantId);
             return RedirectToPage("/Application", new { id = application.Id });
         }
         catch (InvalidOperationException)
