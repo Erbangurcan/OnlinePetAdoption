@@ -51,8 +51,9 @@ Impact if agreed:
 | Requirements | SR-04 gains the duplicate rule. FS-01 Requires and Errors gain a duplicate case. New decision table row before row 5. New business rule BR-05. Q9 closed. |
 | Acceptance tests | New T7: submit the same applicant twice for the same available animal. The second attempt is refused, the store still has one case, also after a restart. |
 | Code | `AdoptionApplicationService.Submit`: check inside the existing lock, with the placement check, so two parallel duplicates cannot both pass. `Apply.cshtml.cs`: show the refusal, as for the 409 result today. |
+| Existing tests | Two web tests in `AdoptionWebFlowTests.cs` submit twice for Milo with the same applicant ID, because the `SubmitAsync` helper always sends `applicant-web-test`: `Receipt_ForApplicationClosedByPlacement_ShowsReasonAsClosed` and `StaffPage_ForApplicationClosedByPlacement_ShowsReasonAsClosed`. With CR-01 the second submission is refused, so both tests fail. The competing application must use a different applicant ID. The DEF-01 behavior they check stays the same. `Catalog_AfterPlacement_ShowsAdoptedAndRefusesNewApplicationsAfterRestart` also submits twice with that ID, but the first application is already Approved, so it is still refused for the placement (409) and needs no change. Service tests and `ApplicationHistoryIsolationTests.cs` already use a different applicant ID for each application. |
 | Data | No format change. Duplicates stored before the change stay unchanged. |
-| Regression risk | Low. Different applicants for the same animal must still be accepted, which K-06A placement tests rely on. |
+| Regression risk | Low to medium. Different applicants for the same animal must still be accepted, which K-06A placement tests rely on. The two web tests above must be updated in the same change, before the rule is implemented, so the suite stays green. |
 
 ### CR-02 Closing an animal to new applications
 
@@ -89,10 +90,12 @@ format. Plan CR-02 as a separate card after its questions are answered.
 For each agreed change, follow the card:
 
 1. Link the affected requirement and acceptance criterion.
-2. Commit a failing regression test (Red).
-3. Implement the revised rule (Green).
-4. Run the full test suite and CI.
-5. Update Requirements.md with a new version in its change history.
+2. For CR-01, first give the competing applications in the two web tests listed
+   above their own applicant ID, and run the suite (still green).
+3. Commit a failing regression test (Red).
+4. Implement the revised rule (Green).
+5. Run the full test suite and CI.
+6. Update Requirements.md with a new version in its change history.
 
 ## 4. Review
 
