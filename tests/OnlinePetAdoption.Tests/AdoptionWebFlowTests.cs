@@ -11,6 +11,8 @@ public sealed class AdoptionWebFlowTests : IAsyncLifetime
     private const string StaffId = "staff001";
     private const string AccessCode = "test-access-code";
     private const string BlankCodeStaffId = "staff002";
+    private const string ApplicantId = "applicant-web-test";
+    private const string CompetingApplicantId = "applicant-web-competing";
 
     private readonly DirectoryInfo dataDirectory =
         Directory.CreateTempSubdirectory("pet-adoption-test-");
@@ -98,7 +100,7 @@ public sealed class AdoptionWebFlowTests : IAsyncLifetime
             DateTimeOffset.TryParse(entry.Groups[1].Value, out _));
 
         Assert.Contains(entry.Value, before);
-        Assert.DoesNotContain("applicant-web-test", after);
+        Assert.DoesNotContain(ApplicantId, after);
     }
 
     [Fact]
@@ -269,7 +271,7 @@ public sealed class AdoptionWebFlowTests : IAsyncLifetime
     public async Task Receipt_ForApplicationClosedByPlacement_ShowsReasonAsClosed()
     {
         var approvedPath = await SubmitAndGetReceiptPathAsync();
-        var closedPath = await SubmitAndGetReceiptPathAsync();
+        var closedPath = await SubmitAndGetReceiptPathAsync(CompetingApplicantId);
         using var signIn = await SignInAsync(StaffId, AccessCode);
         using var approval = await DecideAsync("Approve", IdFrom(approvedPath));
         Assert.Equal(HttpStatusCode.Redirect, approval.StatusCode);
@@ -285,7 +287,7 @@ public sealed class AdoptionWebFlowTests : IAsyncLifetime
     public async Task StaffPage_ForApplicationClosedByPlacement_ShowsReasonAsClosed()
     {
         var approvedPath = await SubmitAndGetReceiptPathAsync();
-        await SubmitAndGetReceiptPathAsync();
+        await SubmitAndGetReceiptPathAsync(CompetingApplicantId);
         using var signIn = await SignInAsync(StaffId, AccessCode);
         using var approval = await DecideAsync("Approve", IdFrom(approvedPath));
         Assert.Equal(HttpStatusCode.Redirect, approval.StatusCode);
@@ -322,9 +324,9 @@ public sealed class AdoptionWebFlowTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Redirect, list.StatusCode);
     }
 
-    private async Task<Uri> SubmitAndGetReceiptPathAsync()
+    private async Task<Uri> SubmitAndGetReceiptPathAsync(string applicantId = ApplicantId)
     {
-        using var response = await SubmitAsync(animalId: 1);
+        using var response = await SubmitAsync(animalId: 1, applicantId);
         return Assert.IsType<Uri>(response.Headers.Location);
     }
 
@@ -340,10 +342,10 @@ public sealed class AdoptionWebFlowTests : IAsyncLifetime
     private Task<HttpResponseMessage> DecideAsync(string decision, string id, string formPath = "/staff") =>
         PostFormAsync(formPath, $"/staff?handler={decision}&id={id}", []);
 
-    private Task<HttpResponseMessage> SubmitAsync(int animalId) =>
+    private Task<HttpResponseMessage> SubmitAsync(int animalId, string applicantId = ApplicantId) =>
         PostFormAsync("/animals/1/apply", $"/animals/{animalId}/apply", new()
         {
-            ["ApplicantId"] = "applicant-web-test"
+            ["ApplicantId"] = applicantId
         });
 
     private async Task<HttpResponseMessage> PostFormAsync(
