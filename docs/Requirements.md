@@ -186,15 +186,15 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Verification Method: `Submit_ForUnavailableAnimal_RejectsWithoutSaving`, `SubmitUnavailableApplication_RejectsWithoutSaving`, walkthrough B
 
 ### SR-03
-- Statement: The system shall require an applicant ID of 1 to 64 characters and shall show a validation error without storing an application when the ID is blank or too long.
+- Statement: The system shall remove spaces at the start and end of the applicant ID, shall require the remaining ID to have 1 to 64 characters, and shall show a validation error without storing an application when the ID is blank or too long.
 - Classification: System, Functional
 - Refines: UR-02
 - Source: K01-R2, walkthrough A, CODE
 - Rationale: Every application must belong to an identifiable applicant.
 - Priority: High
 - Dependencies: SR-02
-- Status: Draft (implemented, automated test missing)
-- Version: 0.2
+- Status: Draft (implemented, except that the length is still checked before spaces are removed; fix and tests in K-16)
+- Version: 0.5
 - Verification Method: Automated web test to be added
 
 ### SR-04
@@ -399,7 +399,7 @@ Rows are checked in order against the stored state. A refused operation changes 
 |---|---|
 | Function | Submit an adoption application |
 | Description | An applicant applies for one animal and receives a reference. |
-| Inputs | Animal ID (route), applicant ID (form, 1 to 64 characters) |
+| Inputs | Animal ID (route), applicant ID (form, 1 to 64 characters after spaces at both ends are removed) |
 | Source | Applicant through the application form |
 | Outputs | Application reference and receipt page, or an error result |
 | Destination | Application store, applicant's browser |
@@ -498,4 +498,4 @@ AI assistance was used to compare the K-01 register with the code and tests and 
 | 0.2 | 2026-12-18 | Efe Şamil Sarıgül | Aligned with the K-01 register and `main` at `14fb039`: state model, decision table, acceptance tests T1–T6, implementation status | Draft |
 | 0.3 | 2026-12-18 | Efe Şamil Sarıgül | Added form-based specifications FS-01 and FS-02 and linked the models | Draft |
 | 0.4 | 2026-12-18 | Efe Şamil Sarıgül | Linked each requirement to its scenario and test, updated status after K-06A was merged (`c7f8826`) | Draft |
-| 0.5 | 2026-12-22 | Efe Şamil Sarıgül | Added glossary, interfaces and a link to the architecture. Updated evidence for SR-11, SR-12, NFR-01, NFR-03 and T6 to `main` at `2ac1e38`. No requirement statement changed | Draft |
+| 0.5 | 2026-12-22 | Efe Şamil Sarıgül | Added glossary, interfaces and a link to the architecture. Updated evidence for SR-11, SR-12, NFR-01, NFR-03 and T6 to `main` at `2ac1e38`. Clarified in SR-03 that the length is counted after spaces at both ends are removed (question from Ayça in #33) | Draft |
