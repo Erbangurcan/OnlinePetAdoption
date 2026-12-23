@@ -97,9 +97,11 @@ public sealed class AdoptionApplicationService
 
             // CR-01: one active application per applicant and animal. Checked
             // inside the lock so two parallel duplicates cannot both pass.
+            // CR-04: IDs that differ only in letter case are the same applicant.
             if (applications.Exists(existing =>
                     existing.AnimalId == animal.Id &&
-                    existing.ApplicantId == applicantId &&
+                    string.Equals(
+                        existing.ApplicantId, applicantId, StringComparison.OrdinalIgnoreCase) &&
                     existing.Status == ApplicationStatus.Submitted))
             {
                 throw new DuplicateApplicationException(

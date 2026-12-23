@@ -2,26 +2,33 @@
 
 - Card: K-07 ([#12](https://github.com/Erbangurcan/OnlinePetAdoption/issues/12)). Owner: Anıl Güler.
 - Baseline: [Requirements.md](Requirements.md) version 0.4 and the code on `main` at `b320b98`.
-- Change requests: CR-01 and CR-02 from K-13
-  ([draft PR #29](https://github.com/Erbangurcan/OnlinePetAdoption/pull/29), `docs/ValidationEvidence.md`).
-- Status: **CR-01 agreed and implemented in this card. CR-02 agreed with a
-  change, planned as a separate card.**
+  The CR-04 part uses `main` at `0fa0ca5`.
+- Change requests: CR-01 to CR-04 from K-13
+  ([PR #29](https://github.com/Erbangurcan/OnlinePetAdoption/pull/29), [ValidationEvidence.md](ValidationEvidence.md)).
+- Status: **CR-01 and CR-04 agreed and implemented in this card. CR-02 (agreed
+  with a change) and CR-03 (agreed) need separate cards.**
 
 ## 1. Decisions
 
 The first version of this analysis (PR #35) was written while the decisions were
-pending. They were recorded on 22 December 2026:
+pending. CR-01 and CR-02 were recorded on 22 December 2026, CR-03 and CR-04 on
+23 December 2026:
 
 - Simulated client session: K-13 session log, PR #29 revision `54a0512`,
   section 4. The client role was played by Erban Gürcan, a team member, with AI
   assistance. It is not outside feedback and not the independent review.
 - Sent to K-07 by Efe on #12 on 22 December 2026, with the affected rules and
   the acceptance criterion for CR-01.
+- CR-03 and CR-04 come from the independent review (IR-04 and IR-02). The same
+  client role answered them on PR #29 (revision `b717285`, section 4), and Efe
+  sent them to #12.
 
 | ID | Recorded decision | Points the client did not decide |
 |---|---|---|
-| CR-01 | The same applicant cannot have more than one active application for the same animal. | Letter case and applying again after a rejection. The team assumptions in 2.1 stay in use. |
+| CR-01 | The same applicant cannot have more than one active application for the same animal. | Applying again after a rejection. The team assumption in 2.1 stays in use. Letter case was decided later in CR-04. |
 | CR-02 | Authorized staff can temporarily close an animal to applications. Existing applications are kept, but cannot be approved until the animal is reopened. | The text an applicant sees while the animal is closed. |
+| CR-03 | If the approved applicant does not come or withdraws, authorized staff can make the animal available again. Previously closed applications stay closed. | Listed in the CR-03 part below. |
+| CR-04 | Applicant IDs are not case-sensitive. A101 and a101 are the same applicant. | None. |
 
 ## 2. Change requests
 
@@ -49,7 +56,7 @@ tested:
 | Point | Team assumption | Why |
 |---|---|---|
 | Applying again after a rejection | Allowed | A rejected application is not active. An earlier draft answer proposed a 30-day wait, but the final decisions do not include it. |
-| Letter case | IDs are compared exactly, after the spaces the form already trims | Applicant IDs are not normalized anywhere else. |
+| Letter case | Replaced by the client decision in CR-04. CR-01 first compared IDs exactly. | See CR-04 below. |
 | Refuse or redirect | Refuse with 409 and a message on the form | The criterion says the request is refused. The message keeps the applicant from retrying blindly. |
 
 Approved and Closed applications need no extra rule: both exist only after a
@@ -77,7 +84,7 @@ Impact:
 | Revised rule | Authorized staff can temporarily close an available animal to applications and reopen it. New applications are refused while it is closed. Its Submitted applications are kept as Submitted. They cannot be approved until the animal is reopened. |
 | Reason | Staff cannot stop new applications without making a placement. |
 | Decision | **Agreed with this change on 22 December 2026** (Q8). Not implemented. Planned as a separate card. |
-| Affected rules | SR-01, SR-02, SR-08, BR-01, state model, decision table rows 4 and 8 |
+| Affected rules | SR-01, SR-02, SR-08, BR-01, state model, decision table rows 4 and 9 (row numbers of Requirements.md 1.1) |
 
 Open before implementation:
 
@@ -96,9 +103,51 @@ Impact:
 | Data | New stored availability records. The data format version (K-08B) must increase, so rollback to older packages is refused as designed. No new application status and no new closing reason are needed. |
 | Regression risk | Medium to high. It touches the catalog, submission, approval and rollback. It is smaller than the first proposal because no applications are closed. It needs about one day and should be a card of its own. |
 
-## 3. Order and CR-01 progress
+### CR-03 Making an animal available again
 
-CR-01 first: it is small and changes no data format. CR-02 is a separate card.
+| Item | Record |
+|---|---|
+| Source | Independent review finding IR-04, open question Q10 |
+| Date recorded here | 23 December 2026 |
+| Old rule | Approval is final. An adopted animal cannot become available again. |
+| Revised rule | If the approved applicant does not come or withdraws, authorized staff can make the animal available again. Applications closed by the placement stay closed. |
+| Decision | **Agreed on 23 December 2026** (Q10). Not implemented. Needs a separate card. |
+| Affected rules | SR-09, SR-10, SR-11, UR-05, state model |
+
+First impact view: Adopted is derived from the Approved application, so that
+application needs a new transition out of Approved. A new stored status would
+raise the data format version (K-08B). Regression risk is medium to high,
+because the change touches the single placement rule. The status name, the text
+the applicant sees and whether staff enter a reason are open. A full analysis
+belongs to the new card.
+
+### CR-04 Letter case in applicant IDs
+
+| Item | Record |
+|---|---|
+| Source | Independent review finding IR-02, open question Q11 |
+| Date recorded here | 23 December 2026 |
+| Old rule | The duplicate check from CR-01 compares applicant IDs exactly, so `A101` and `a101` count as two applicants (team assumption). |
+| Revised rule | Applicant IDs that differ only in letter case are the same applicant. |
+| Reason | The same person should not count as two applicants. |
+| Decision | **Agreed on 23 December 2026** (Q11). Implemented in this card. |
+| Affected rules | SR-04, BR-05, CR-01 |
+
+Acceptance criterion: given a Submitted application, when the same applicant ID
+is entered in another letter case for the same animal, then the request is
+refused, nothing new is stored, and this still holds after a restart.
+
+| Area | Change |
+|---|---|
+| Code | `AdoptionApplicationService.Submit` compares IDs with `StringComparison.OrdinalIgnoreCase`. The result does not depend on the server language, which matters for the letter I in Turkish. |
+| Existing tests | `Submit_ApplicantIdDifferingOnlyInCase_IsAccepted` checked the old team assumption. It is replaced on purpose, because that behavior is no longer required. |
+| Data | No format change. The ID is stored and shown as it was typed. Applications stored before the change stay unchanged. |
+| Regression risk | Low. One comparison changes. IDs that differ in more than letter case are still different applicants. |
+
+## 3. Order and progress
+
+CR-01 first, then CR-04: both are small and change no data format. CR-02 and
+CR-03 are separate cards.
 
 | Step | CR-01 |
 |---|---|
@@ -116,13 +165,21 @@ Regression tests for CR-01:
 | `Submit_SameApplicantWithSubmittedApplication_IsRefusedWithoutSaving` | T7 in the service: refused, one stored application |
 | `Submit_SameApplicantAfterRejection_IsAccepted` | Team assumption: a rejection does not block |
 | `Submit_SameApplicantForAnotherAnimal_IsAccepted` | The rule is per animal |
-| `Submit_ApplicantIdDifferingOnlyInCase_IsAccepted` | Team assumption: exact comparison |
 | `ConcurrentDuplicateSubmissions_StoreExactlyOneApplication` | 100 runs of two parallel submissions by the same applicant |
 | `SubmitDuplicateApplication_IsRefusedWithMessageAndStaysRefusedAfterRestart` | T7 on the web: 409, message, nothing stored, still refused after a restart |
 
+CR-04 followed the same steps: failing tests first (Red), then the comparison
+(Green), then the full suite.
+
+| Test | Checks |
+|---|---|
+| `Submit_ApplicantIdDifferingOnlyInCase_IsRefusedWithoutSaving` | `A101`/`a101` and `applicant-001`/`APPLICANT-001`: refused, one stored application, ID kept as typed |
+| `SubmitDuplicateApplication_WithDifferentLetterCase_IsRefusedAfterRestart` | Web: 409 and message after a restart, nothing stored |
+
 ## 4. Requirement changes for K-03
 
-Proposed wording for Requirements.md, for Efe to add with a new version:
+CR-01: proposed wording for Requirements.md. Efe adds it in
+[PR #42](https://github.com/Erbangurcan/OnlinePetAdoption/pull/42) (version 1.1):
 
 - **SR-04** Statement: "The system shall give each accepted application a unique
   reference and the status Submitted. It shall refuse an application when the same
@@ -135,17 +192,26 @@ Proposed wording for Requirements.md, for Efe to add with a new version:
 - **FS-01** Requires: "The applicant has no Submitted application for this animal."
   Errors: "Duplicate active application: 409."
 - **Acceptance tests**: add T7 from section 2.1.
-- **Q9**: closed by CR-01. Record the two team assumptions from section 2.1.
+- **Q9**: closed by CR-01. Record the team assumption about applying again after a
+  rejection from section 2.1.
+
+CR-04: for the version after that:
+
+- **SR-04** Statement, add: "Applicant IDs that differ only in letter case are the
+  same applicant." Verification: add the two CR-04 tests from section 3.
+- **Q11** and the CR-04 entry in the change request log: implemented.
+- Remove the note that the code still compares IDs exactly.
 
 ## 5. Review
 
 - Reviewer: Efe (K-07 card), as owner of K-13 and K-03.
 - Please check that the recorded decisions and the team assumptions are stated
-  correctly, and that the CR-02 part matches the agreed change.
+  correctly, and that the CR-03 and CR-04 parts match the answers on PR #29.
 
 ## 6. AI assistance
 
-Claude (Anthropic) compared CR-01 and CR-02 with the decisions, requirements and
-code, drafted this analysis and wrote the CR-01 tests and code. Anıl reviewed it.
+Claude (Anthropic) compared the change requests with the decisions, requirements
+and code, drafted this analysis and wrote the CR-01 and CR-04 tests and code. Anıl
+reviewed it.
 The analysis contains no client feedback of its own: decisions are quoted from
 the K-13 session log.
