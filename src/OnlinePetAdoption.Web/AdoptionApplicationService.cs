@@ -15,6 +15,10 @@ public enum ApplicationStatus
 
 public sealed record Reviewer(string Id, bool IsStaff);
 
+// K-07 CR-01: refused because the applicant already has an active application.
+public sealed class DuplicateApplicationException(string message)
+    : InvalidOperationException(message);
+
 public sealed record ApplicationHistoryEntry(
     ApplicationStatus Status,
     DateTimeOffset Timestamp,
@@ -89,6 +93,17 @@ public sealed class AdoptionApplicationService
             {
                 throw new InvalidOperationException(
                     "This animal has already been adopted.");
+            }
+
+            // CR-01: one active application per applicant and animal. Checked
+            // inside the lock so two parallel duplicates cannot both pass.
+            if (applications.Exists(existing =>
+                    existing.AnimalId == animal.Id &&
+                    existing.ApplicantId == applicantId &&
+                    existing.Status == ApplicationStatus.Submitted))
+            {
+                throw new DuplicateApplicationException(
+                    "This applicant already has an active application for this animal.");
             }
 
             if (storagePath is not null)
