@@ -13,12 +13,13 @@
     @foreach (var animal in ShelterCatalog.Animals)
     {
         var adopted = Applications.IsPlaced(animal.Id);
-        var open = animal.IsAvailable && !adopted;
+        var closed = Applications.IsClosedToApplications(animal.Id);
+        var open = animal.IsAvailable && !adopted && !closed;
         <article class="animal-card">
             <div class="animal-meta">
                 <span>@animal.Species</span>
                 <span class="status @(open ? "status-available" : "status-closed")">
-                    @(adopted ? "Adopted" : animal.IsAvailable ? "Available" : "Unavailable")
+                    @(adopted ? "Adopted" : closed ? "Temporarily closed" : animal.IsAvailable ? "Available" : "Unavailable")
                 </span>
             </div>
             <h2>@animal.Name</h2>

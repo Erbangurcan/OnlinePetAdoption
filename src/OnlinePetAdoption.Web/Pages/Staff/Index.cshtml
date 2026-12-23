@@ -17,6 +17,39 @@
     <p class="validation" role="alert">@Model.ErrorMessage</p>
 }
 
+<h2>Animals</h2>
+<div class="animal-grid">
+    @foreach (var animal in ShelterCatalog.Animals)
+    {
+        var closure = Model.ClosureOf(animal.Id);
+        var adopted = Model.IsPlaced(animal.Id);
+        var open = animal.IsAvailable && !adopted && closure is null;
+        <article class="animal-card">
+            <div class="animal-meta">
+                <span>@animal.Species</span>
+                <span class="status @(open ? "status-available" : "status-closed")">@(adopted ? "Adopted" : closure is not null ? "Temporarily closed" : animal.IsAvailable ? "Available" : "Unavailable")</span>
+            </div>
+            <h3>@animal.Name</h3>
+            @if (closure is not null)
+            {
+                <p>Closed to applications by @closure.ReviewerId on @closure.ClosedAt.UtcDateTime.ToString("dd MMM yyyy HH:mm", CultureInfo.InvariantCulture) UTC.</p>
+                <form method="post">
+                    <button type="submit" class="button" asp-page-handler="ReopenAnimal" asp-route-animalId="@animal.Id"
+                            aria-label="Reopen @animal.Name to applications">Reopen</button>
+                </form>
+            }
+            else if (open)
+            {
+                <form method="post">
+                    <button type="submit" class="button button-secondary" asp-page-handler="CloseAnimal" asp-route-animalId="@animal.Id"
+                            aria-label="Close @animal.Name to applications">Close to applications</button>
+                </form>
+            }
+        </article>
+    }
+</div>
+
+<h2>Applications</h2>
 @if (Model.Applications.Count == 0)
 {
     <p>There are no applications yet.</p>
@@ -47,9 +80,17 @@
             }
             @if (application.Status == ApplicationStatus.Submitted)
             {
+                var paused = Model.ClosureOf(application.AnimalId) is not null;
+                @if (paused)
+                {
+                    <p>Reopen @animalName before approving this application.</p>
+                }
                 <form method="post" class="decision-form">
-                    <button type="submit" class="button" asp-page-handler="Approve" asp-route-id="@application.Id"
-                            aria-label="Approve @application.ApplicantId for @animalName">Approve</button>
+                    @if (!paused)
+                    {
+                        <button type="submit" class="button" asp-page-handler="Approve" asp-route-id="@application.Id"
+                                aria-label="Approve @application.ApplicantId for @animalName">Approve</button>
+                    }
                     <button type="submit" class="button button-secondary" asp-page-handler="Reject" asp-route-id="@application.Id"
                             aria-label="Reject @application.ApplicantId for @animalName">Reject</button>
                 </form>

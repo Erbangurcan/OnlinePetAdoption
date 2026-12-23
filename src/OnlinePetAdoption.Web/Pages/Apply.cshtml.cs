@@ -12,6 +12,7 @@ public sealed class ApplyModel(AdoptionApplicationService service) : PageModel
     private string applicantId = string.Empty;
 
     public ShelterAnimal Animal { get; private set; } = null!;
+    public bool IsTemporarilyClosed => service.IsClosedToApplications(Animal.Id);
 
     // SR-03 applies to the trimmed ID, which is the ID that is stored (DEF-02).
     // The length is checked in OnPost so that the form does not get a

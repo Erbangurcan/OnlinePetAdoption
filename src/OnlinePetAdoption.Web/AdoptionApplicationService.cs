@@ -318,6 +318,14 @@ public sealed class AdoptionApplicationService
         }
     }
 
+    public AnimalClosure? FindClosure(int animalId)
+    {
+        lock (gate)
+        {
+            return closures.Find(closure => closure.AnimalId == animalId);
+        }
+    }
+
     private bool IsClosedUnsafe(int animalId) =>
         closures.Exists(closure => closure.AnimalId == animalId);
 
