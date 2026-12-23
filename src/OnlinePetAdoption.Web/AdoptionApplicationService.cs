@@ -224,6 +224,17 @@ public sealed class AdoptionApplicationService
         applications.Exists(application =>
             application.AnimalId == animalId && application.Status == ApplicationStatus.Approved);
 
+    // K-17 CR-02. No behavior yet: the tests are written first.
+    public void CloseToApplications(AdoptionAnimal animal, Reviewer reviewer)
+    {
+    }
+
+    public void ReopenToApplications(int animalId, Reviewer reviewer)
+    {
+    }
+
+    public bool IsClosedToApplications(int animalId) => false;
+
     public IReadOnlyList<AdoptionApplication> GetAll()
     {
         lock (gate)
