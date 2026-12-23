@@ -19,6 +19,9 @@ public sealed record Reviewer(string Id, bool IsStaff);
 public sealed class DuplicateApplicationException(string message)
     : InvalidOperationException(message);
 
+// K-17 CR-02: an animal that staff have temporarily closed to applications.
+public sealed record AnimalClosure(int AnimalId, DateTimeOffset ClosedAt, string ReviewerId);
+
 public sealed record ApplicationHistoryEntry(
     ApplicationStatus Status,
     DateTimeOffset Timestamp,
@@ -41,6 +44,7 @@ public sealed class AdoptionApplicationService
     private readonly object gate = new();
     private readonly string? storagePath;
     private readonly List<AdoptionApplication> applications;
+    private readonly List<AnimalClosure> closures = [];
 
     public AdoptionApplicationService(string? storagePath = null)
     {
@@ -93,6 +97,12 @@ public sealed class AdoptionApplicationService
             {
                 throw new InvalidOperationException(
                     "This animal has already been adopted.");
+            }
+
+            if (IsClosedUnsafe(animal.Id))
+            {
+                throw new InvalidOperationException(
+                    "This animal is temporarily closed to applications.");
             }
 
             // CR-01: one active application per applicant and animal. Checked
@@ -149,6 +159,13 @@ public sealed class AdoptionApplicationService
             if (decision == ApplicationStatus.Approved && IsPlacedUnsafe(current.AnimalId))
             {
                 throw new InvalidOperationException("This animal already has a finalized placement.");
+            }
+
+            // CR-02: only approval is blocked. Staff may still reject.
+            if (decision == ApplicationStatus.Approved && IsClosedUnsafe(current.AnimalId))
+            {
+                throw new InvalidOperationException(
+                    "This animal is temporarily closed to applications. Reopen it before approving.");
             }
 
             var decidedAt = DateTimeOffset.UtcNow;
@@ -224,16 +241,65 @@ public sealed class AdoptionApplicationService
         applications.Exists(application =>
             application.AnimalId == animalId && application.Status == ApplicationStatus.Approved);
 
-    // K-17 CR-02. No behavior yet: the tests are written first.
+    // CR-02: checked inside the same lock as approval, so an animal cannot be
+    // closed and placed at the same time.
     public void CloseToApplications(AdoptionAnimal animal, Reviewer reviewer)
     {
+        RequireStaff(reviewer);
+
+        lock (gate)
+        {
+            if (!animal.IsAvailable || IsPlacedUnsafe(animal.Id))
+            {
+                throw new InvalidOperationException(
+                    "Only an available animal can be closed to applications.");
+            }
+
+            if (IsClosedUnsafe(animal.Id))
+            {
+                throw new InvalidOperationException(
+                    "This animal is already closed to applications.");
+            }
+
+            closures.Add(new AnimalClosure(animal.Id, DateTimeOffset.UtcNow, reviewer.Id));
+        }
     }
 
     public void ReopenToApplications(int animalId, Reviewer reviewer)
     {
+        RequireStaff(reviewer);
+
+        lock (gate)
+        {
+            if (!IsClosedUnsafe(animalId))
+            {
+                throw new InvalidOperationException(
+                    "This animal is not closed to applications.");
+            }
+
+            closures.RemoveAll(closure => closure.AnimalId == animalId);
+        }
     }
 
-    public bool IsClosedToApplications(int animalId) => false;
+    public bool IsClosedToApplications(int animalId)
+    {
+        lock (gate)
+        {
+            return IsClosedUnsafe(animalId);
+        }
+    }
+
+    private bool IsClosedUnsafe(int animalId) =>
+        closures.Exists(closure => closure.AnimalId == animalId);
+
+    private static void RequireStaff(Reviewer reviewer)
+    {
+        if (!reviewer.IsStaff)
+        {
+            throw new UnauthorizedAccessException(
+                "Only authorized staff may close or reopen an animal.");
+        }
+    }
 
     public IReadOnlyList<AdoptionApplication> GetAll()
     {
