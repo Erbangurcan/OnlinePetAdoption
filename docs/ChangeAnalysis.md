@@ -6,7 +6,7 @@
 - Change requests: CR-01 to CR-04 from K-13
   ([PR #29](https://github.com/Erbangurcan/OnlinePetAdoption/pull/29), [ValidationEvidence.md](ValidationEvidence.md)).
 - Status: **CR-01 and CR-04 agreed and implemented in this card. CR-02 (agreed
-  with a change) and CR-03 (agreed) need separate cards.**
+  with a change) is implemented in K-17. CR-03 (agreed) is planned in K-18.**
 
 ## 1. Decisions
 
@@ -83,15 +83,16 @@ Impact:
 | First proposal | Staff mark an animal unavailable and its Submitted applications are closed with a reason. **Not agreed.** |
 | Revised rule | Authorized staff can temporarily close an available animal to applications and reopen it. New applications are refused while it is closed. Its Submitted applications are kept as Submitted. They cannot be approved until the animal is reopened. |
 | Reason | Staff cannot stop new applications without making a placement. |
-| Decision | **Agreed with this change on 22 December 2026** (Q8). Not implemented. Planned as a separate card. |
+| Decision | **Agreed with this change on 22 December 2026** (Q8). Implemented in K-17, [PR #57](https://github.com/Erbangurcan/OnlinePetAdoption/pull/57). Evidence: [K-17](tdd/K-17.md). |
 | Affected rules | SR-01, SR-02, SR-08, BR-01, state model, decision table rows 4 and 9 (row numbers of Requirements.md 1.1) |
 
-Open before implementation:
+The client did not decide these points. K-17 uses these team assumptions:
 
-1. The text an applicant sees while the animal is closed. The client did not decide it.
-2. Whether staff may still reject a kept application while the animal is closed.
-   The decision only blocks approval. Team assumption: rejection stays allowed.
-3. Whether closing needs a reason that staff enter. The decision does not ask for one.
+1. Applicants see that the animal is temporarily closed to new applications. They see
+   no reason and no staff ID.
+2. Staff may still reject a kept application while the animal is closed, because the
+   decision only blocks approval.
+3. Staff do not enter a reason. The staff page shows who closed the animal and when.
 
 Impact:
 

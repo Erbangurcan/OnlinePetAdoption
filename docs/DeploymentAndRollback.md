@@ -79,6 +79,11 @@ format can misread stored data or drop fields when it saves.
 |---|---|---|
 | 3 or lower | K-04, K-06B, K-05 | Applications, history and reviewer |
 | 4 | K-06A (merge `c7f8826`) | Adds the Closed status and closure reasons |
+| 5 | K-17 (CR-02) | Adds `applications.closures.json` with the animals that are temporarily closed |
+
+Format 5 reads format 4 data without a migration: a missing closure file means that
+no animal is closed. The other direction is not safe. A format 4 release would ignore
+the closure file and accept applications for a closed animal.
 
 Commits from before `data-format-version.txt` count as format 4 if they
 contain K-06A and as older otherwise.
