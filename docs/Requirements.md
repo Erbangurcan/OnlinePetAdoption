@@ -5,10 +5,10 @@
 - Project: Online Pet Adoption Site (Topic 16)
 - Methodology: Kanban
 - Work item: K-03 - Validate the first requirements baseline
-- Version: 1.1
-- Status: Baseline with CR-01. Requirements covered by a recorded client decision are Validated, the others stay Draft.
+- Version: 1.2
+- Status: Baseline with CR-01 and CR-04. Requirements covered by a recorded client decision are Validated, the others stay Draft.
 - Prepared by: Efe Şamil Sarıgül
-- Baseline revision of the code: `main` at `0fa0ca5`
+- Baseline revision of the code: `main` at `ec84dcb`
 
 ## 2. Introduction
 
@@ -27,7 +27,7 @@ Out of scope: automated applicant scoring, external identity verification, payme
 | D1 | Course brief, Topic 16 |
 | D3 | [Kickoff](OnlinePetAdoption_Kickoff.md) |
 | K-01 | [Requirements and decision register](RequirementsDecisions.md), [stakeholder analysis](StakeholderAnalysis.md), [document analysis](DocumentAnalysis.md) |
-| CODE | Implementation and tests on `main` at `0fa0ca5` |
+| CODE | Implementation and tests on `main` at `ec84dcb` |
 | SCN | Walkthroughs A, B and C in the [client scenario](ClientScenario.md) |
 
 Simulated client decisions were recorded on 22 December 2026 in K-13 (`docs/ValidationEvidence.md`, [PR #29](https://github.com/Erbangurcan/OnlinePetAdoption/pull/29)). A team member played the client role with AI assistance. A reviewer from outside the team commented on version 0.8 on 23 December 2026 (section 5 of the same record). On the same day the client role confirmed the record and answered Q10 and Q11 in PR #29.
@@ -89,7 +89,7 @@ Responsibilities, component interfaces and the main design decisions are in [Arc
 - All records are synthetic. Applicant IDs are demo values and are not verified.
 - One application instance runs at a time (AD-01 and AD-02 in [Architecture.md](Architecture.md)).
 - Applicants have no account. A person who has the application link may open the receipt (Q7).
-- Applicant IDs that differ only in letter case are the same applicant (Q11). The code still compares them exactly until CR-04 is implemented.
+- Applicant IDs that differ only in letter case are the same applicant (Q11). IDs are stored and shown as typed.
 - An applicant may apply again after a rejection. This was not decided in the client session.
 - Applicant IDs are not verified, so the refusal of a duplicate shows that the entered ID already has a Submitted application for that animal.
 - Applicants open their link to see the result, because notifications are out of scope.
@@ -214,16 +214,16 @@ Details and conflicts are in the [stakeholder analysis](StakeholderAnalysis.md).
 - Verification Method: `Submit_WithInvalidApplicantId_ShowsErrorAndStoresNothing`, `Submit_WithApplicantIdAtValidLength_IsStoredAfterRestart`, `Submit_With64CharactersAndASpaceOnEachSide_IsStoredAs64Characters`
 
 ### SR-04
-- Statement: The system shall give each accepted application a unique reference and the status Submitted. It shall refuse an application when the same applicant already has a Submitted application for the same animal.
+- Statement: The system shall give each accepted application a unique reference and the status Submitted. It shall refuse an application when the same applicant already has a Submitted application for the same animal. Applicant IDs that differ only in letter case are the same applicant.
 - Classification: System, Functional
 - Refines: UR-02, UR-03
-- Source: K01-R2, CR-01 (client decision of 22 December 2026), CODE
+- Source: K01-R2, CR-01 (client decision of 22 December 2026), CR-04 (client decision of 23 December 2026), CODE
 - Rationale: Cases must be referenced unambiguously, and duplicates add noise to the staff queue.
 - Priority: High
 - Dependencies: SR-02, SR-03
-- Status: Validated (implemented, CR-01 added in K-07)
-- Version: 1.1
-- Verification Method: T7, `Submit_ForAvailableAnimal_SavesApplicationAsSubmitted`, `Submit_SameApplicantWithSubmittedApplication_IsRefusedWithoutSaving`, `ConcurrentDuplicateSubmissions_StoreExactlyOneApplication`, `SubmitDuplicateApplication_IsRefusedWithMessageAndStaysRefusedAfterRestart`
+- Status: Validated (implemented, CR-01 and CR-04 added in K-07)
+- Version: 1.2
+- Verification Method: T7, `Submit_ForAvailableAnimal_SavesApplicationAsSubmitted`, `Submit_SameApplicantWithSubmittedApplication_IsRefusedWithoutSaving`, `ConcurrentDuplicateSubmissions_StoreExactlyOneApplication`, `SubmitDuplicateApplication_IsRefusedWithMessageAndStaysRefusedAfterRestart`, `Submit_ApplicantIdDifferingOnlyInCase_IsRefusedWithoutSaving`, `SubmitDuplicateApplication_WithDifferentLetterCase_IsRefusedAfterRestart`
 
 ### SR-05
 - Statement: The system shall store applications, decisions and history so that they are unchanged after an application restart.
@@ -399,7 +399,7 @@ These apply to how the team works, not to what users see. They come from the cou
 | BR-02 | Only authorized staff shall approve or reject applications. | SR-06, SR-07, NFR-02 |
 | BR-03 | An animal shall have at most one finalized placement. | SR-09, SR-10, NFR-04 |
 | BR-04 | A refused operation shall not change applications, placements or history. | SR-02, SR-04, SR-07, SR-08 |
-| BR-05 | An applicant shall have at most one Submitted application per animal. | SR-04 |
+| BR-05 | An applicant shall have at most one Submitted application per animal. Letter case in the ID does not matter. | SR-04 |
 
 ## 8. State Model
 
@@ -443,7 +443,7 @@ Rows are checked in order against the stored state. A refused operation changes 
 | Source | Applicant through the application form |
 | Outputs | Application reference and receipt page, or an error result |
 | Destination | Application store, applicant's browser |
-| Action | Find the animal. Validate the applicant ID. Recheck availability and placement when saving. Store one application with status Submitted and one history entry. |
+| Action | Find the animal. Validate the applicant ID. Recheck placement and duplicate applications when saving. Store one application with status Submitted and one history entry. |
 | Requires | The animal exists, is available and has no placement. The applicant has no Submitted application for this animal. |
 | Pre-condition | No application is created by a refused request. |
 | Post-condition | Exactly one new application with status Submitted. The stored count increases by one. |
@@ -479,7 +479,7 @@ Rows are checked in order against the stored state. A refused operation changes 
 | T4 | Two authorized approvals race for one animal | One succeeds, one placement, competitor Closed, also after restart | SR-10, SR-11, NFR-04 | Covered by service tests (100 concurrent runs) and the restart test |
 | T5 | Retry approval after placement, race a new submission against placement | No second placement, no new pending case survives | SR-10 | Covered by service tests and the web restart test |
 | T6 | Read history after a decision and restart | Staff see ordered events with reviewer and time, applicants do not see the reviewer | SR-12 | Covered by web tests, including two applicants for one animal. A person who knows a reference can open that receipt, as agreed in Q7 |
-| T7 | Submit twice as the same applicant for the same animal | The second is refused with a message, nothing new is stored, also after a restart | SR-04 | Covered by service and web tests (CR-01) |
+| T7 | Submit twice as the same applicant for the same animal, also with the ID in another letter case | The second is refused with a message, nothing new is stored, also after a restart | SR-04 | Covered by service and web tests (CR-01, CR-04) |
 
 ## 12. Traceability
 
@@ -501,7 +501,7 @@ Scenarios are the walkthroughs in the [client scenario](ClientScenario.md). Test
 | UR-01, SR-01 | A step 1, B step 1 | `Catalog_ListsAnimalsAndLinksOnlyAvailableAnimalsToApplicationForms` |
 | UR-02, SR-02 | B steps 2–3 | `Submit_ForUnavailableAnimal_RejectsWithoutSaving`, `SubmitUnavailableApplication_RejectsWithoutSaving` |
 | SR-03 | A expected outcome (blank ID) | `Submit_WithInvalidApplicantId_ShowsErrorAndStoresNothing`, `Submit_WithApplicantIdAtValidLength_IsStoredAfterRestart`, `Submit_With64CharactersAndASpaceOnEachSide_IsStoredAs64Characters` |
-| SR-04 | A step 2 (T7 for duplicates) | `Submit_ForAvailableAnimal_SavesApplicationAsSubmitted`, `Submit_SameApplicantWithSubmittedApplication_IsRefusedWithoutSaving`, `ConcurrentDuplicateSubmissions_StoreExactlyOneApplication`, `SubmitDuplicateApplication_IsRefusedWithMessageAndStaysRefusedAfterRestart` |
+| SR-04 | A step 2 (T7 for duplicates) | `Submit_ForAvailableAnimal_SavesApplicationAsSubmitted`, `Submit_SameApplicantWithSubmittedApplication_IsRefusedWithoutSaving`, `ConcurrentDuplicateSubmissions_StoreExactlyOneApplication`, `SubmitDuplicateApplication_IsRefusedWithMessageAndStaysRefusedAfterRestart`, `Submit_ApplicantIdDifferingOnlyInCase_IsRefusedWithoutSaving`, `SubmitDuplicateApplication_WithDifferentLetterCase_IsRefusedAfterRestart` |
 | UR-03, SR-05, NFR-03 | A steps 2–3 (restart) | `SubmitAvailableApplication_CanReadSubmittedReceiptAfterRestart`, `SavedApplicationsAndDecisions_AfterTenRestarts_StayUnchanged` |
 | SR-06 | C (authorized reviewers) | `SignIn_WithInvalidCredentials_DoesNotOpenStaffPages` |
 | UR-04, SR-07, NFR-02 | C step 1 | `Decision_ByApplicant_IsRefusedWithoutDisclosingTheCase`, `Approve_ByNonStaff_IsRefusedAndLeavesApplicationSubmitted` |
@@ -526,7 +526,7 @@ The answers to Q4–Q9 come from the simulated client session of 22 December 202
 | Q8 | Who may suspend or reopen an animal, and what happens to its open cases? | Authorized staff. Open cases are kept, but cannot be approved until the animal is reopened (CR-02, not implemented) | SR-01, SR-08 |
 | Q9 | Can the same applicant apply twice for the same animal? | No, only one active application (CR-01, implemented). A rejected application does not block a new one (team assumption) | SR-04 |
 | Q10 | What happens if the approved applicant does not come or withdraws? Can staff make the animal available again, and what happens to the closed applications? | Authorized staff can make the animal available again. Applications that were closed stay closed (CR-03, not implemented) | SR-09, SR-11, state model |
-| Q11 | Are applicant IDs that differ only in letter case the same applicant? | Yes. For example, A101 and a101 are the same applicant (CR-04, not implemented) | SR-04 |
+| Q11 | Are applicant IDs that differ only in letter case the same applicant? | Yes. For example, A101 and a101 are the same applicant (CR-04, implemented) | SR-04 |
 
 Models are in [Models.md](Models.md).
 
@@ -545,7 +545,7 @@ AI assistance was used to compare the K-01 register with the code and tests and 
 | CR-01 One active application per applicant and animal | Raised by Efe in K-13, agreed in the simulated client role | Duplicates add noise to the staff queue | SR-04, FS-01, decision table | Small, changes an implemented rule, no data format change | Agreed 2026-12-22 | Implemented in K-07, [PR #40](https://github.com/Erbangurcan/OnlinePetAdoption/pull/40) |
 | CR-02 Temporarily close an animal to applications | Raised by Efe in K-13, agreed in the simulated client role with open cases kept | Staff cannot stop new applications without a placement | SR-01, SR-08, BR-01, state model | Medium to high, needs stored availability and a new data format | Agreed 2026-12-22 | Not started |
 | CR-03 Make an animal available again after a no-show or withdrawal | Independent reviewer (IR-04), agreed in the simulated client role | An approved applicant may not come | SR-09, SR-10, SR-11, UR-05, state model | Medium to high, needs a new transition and a state for the approved application, may change the data format | Agreed 2026-12-23 | Not started |
-| CR-04 Compare applicant IDs without letter case | Independent reviewer (IR-02), agreed in the simulated client role | The same person should not count as two applicants | SR-04, CR-01 | Small, changes the comparison added by CR-01 | Agreed 2026-12-23 | Not started |
+| CR-04 Compare applicant IDs without letter case | Independent reviewer (IR-02), agreed in the simulated client role | The same person should not count as two applicants | SR-04, CR-01 | Small, changes the comparison added by CR-01 | Agreed 2026-12-23 | Implemented in K-07, [PR #43](https://github.com/Erbangurcan/OnlinePetAdoption/pull/43) |
 
 The impact is described in the [change analysis](ChangeAnalysis.md). The requirement statements change when each request is implemented.
 
@@ -564,3 +564,4 @@ The impact is described in the [change analysis](ChangeAnalysis.md). The require
 | 0.9 | 2026-12-23 | Efe Şamil Sarıgül | Handled the independent review: explained technical terms, added SR-13, Q10 and Q11 and the related assumptions. Updated NFR-03 after K-15 and the CR-01 status | Draft |
 | 1.0 | 2026-12-23 | Efe Şamil Sarıgül | First baseline. Marked requirements covered by client decisions as Validated, recorded the answers to Q10 and Q11 and added CR-03 and CR-04 | Baseline |
 | 1.1 | 2026-12-23 | Efe Şamil Sarıgül | Added CR-01 after it was merged (`0fa0ca5`): SR-04, BR-05, a decision table row, FS-01 and T7 | Baseline |
+| 1.2 | 2026-12-23 | Efe Şamil Sarıgül | Added CR-04 after it was merged (`ec84dcb`): SR-04, BR-05, T7 and Q11. FS-01 now names the duplicate check, as suggested by Anıl on PR #42 | Baseline |
