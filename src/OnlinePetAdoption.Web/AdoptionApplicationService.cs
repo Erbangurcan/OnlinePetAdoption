@@ -53,37 +53,11 @@ public sealed class AdoptionApplicationService
             ? null
             : Path.GetFullPath(storagePath);
 
-        if (this.storagePath is not null &&
-            File.Exists(this.storagePath))
-        {
-            using var file = File.OpenRead(this.storagePath);
-
-            applications =
-                JsonSerializer.Deserialize<List<AdoptionApplication>>(file)
-                ?? throw new InvalidDataException(
-                    "The application store must contain a list of applications.");
-        }
-        else
-        {
-            applications = [];
-        }
-
         // applications.json -> applications.closures.json, in the same folder.
         closurePath = Path.ChangeExtension(this.storagePath, ".closures.json");
 
-        if (closurePath is not null && File.Exists(closurePath))
-        {
-            using var file = File.OpenRead(closurePath);
-
-            closures =
-                JsonSerializer.Deserialize<List<AnimalClosure>>(file)
-                ?? throw new InvalidDataException(
-                    "The closure store must contain a list of closures.");
-        }
-        else
-        {
-            closures = [];
-        }
+        applications = Load<AdoptionApplication>(this.storagePath);
+        closures = Load<AnimalClosure>(closurePath);
     }
 
     public AdoptionApplication Submit(
@@ -155,10 +129,7 @@ public sealed class AdoptionApplicationService
 
     private AdoptionApplication Decide(Guid id, Reviewer reviewer, ApplicationStatus decision)
     {
-        if (!reviewer.IsStaff)
-        {
-            throw new UnauthorizedAccessException("Only authorized staff may review applications.");
-        }
+        RequireStaff(reviewer, "Only authorized staff may review applications.");
 
         lock (gate)
         {
@@ -263,7 +234,7 @@ public sealed class AdoptionApplicationService
     // closed and placed at the same time.
     public void CloseToApplications(AdoptionAnimal animal, Reviewer reviewer)
     {
-        RequireStaff(reviewer);
+        RequireStaff(reviewer, "Only authorized staff may close or reopen an animal.");
 
         lock (gate)
         {
@@ -291,7 +262,7 @@ public sealed class AdoptionApplicationService
 
     public void ReopenToApplications(int animalId, Reviewer reviewer)
     {
-        RequireStaff(reviewer);
+        RequireStaff(reviewer, "Only authorized staff may close or reopen an animal.");
 
         lock (gate)
         {
@@ -329,12 +300,11 @@ public sealed class AdoptionApplicationService
     private bool IsClosedUnsafe(int animalId) =>
         closures.Exists(closure => closure.AnimalId == animalId);
 
-    private static void RequireStaff(Reviewer reviewer)
+    private static void RequireStaff(Reviewer reviewer, string message)
     {
         if (!reviewer.IsStaff)
         {
-            throw new UnauthorizedAccessException(
-                "Only authorized staff may close or reopen an animal.");
+            throw new UnauthorizedAccessException(message);
         }
     }
 
@@ -364,6 +334,20 @@ public sealed class AdoptionApplicationService
             return applications.Find(
                 application => application.Id == id);
         }
+    }
+
+    private static List<T> Load<T>(string? path)
+    {
+        if (path is null || !File.Exists(path))
+        {
+            return [];
+        }
+
+        using var file = File.OpenRead(path);
+
+        return JsonSerializer.Deserialize<List<T>>(file)
+            ?? throw new InvalidDataException(
+                $"{Path.GetFileName(path)} must contain a list.");
     }
 
     private static void Save<T>(
