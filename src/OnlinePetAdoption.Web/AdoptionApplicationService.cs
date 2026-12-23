@@ -43,8 +43,9 @@ public sealed class AdoptionApplicationService
 {
     private readonly object gate = new();
     private readonly string? storagePath;
+    private readonly string? closurePath;
     private readonly List<AdoptionApplication> applications;
-    private readonly List<AnimalClosure> closures = [];
+    private readonly List<AnimalClosure> closures;
 
     public AdoptionApplicationService(string? storagePath = null)
     {
@@ -65,6 +66,23 @@ public sealed class AdoptionApplicationService
         else
         {
             applications = [];
+        }
+
+        // applications.json -> applications.closures.json, in the same folder.
+        closurePath = Path.ChangeExtension(this.storagePath, ".closures.json");
+
+        if (closurePath is not null && File.Exists(closurePath))
+        {
+            using var file = File.OpenRead(closurePath);
+
+            closures =
+                JsonSerializer.Deserialize<List<AnimalClosure>>(file)
+                ?? throw new InvalidDataException(
+                    "The closure store must contain a list of closures.");
+        }
+        else
+        {
+            closures = [];
         }
     }
 
@@ -261,7 +279,13 @@ public sealed class AdoptionApplicationService
                     "This animal is already closed to applications.");
             }
 
-            closures.Add(new AnimalClosure(animal.Id, DateTimeOffset.UtcNow, reviewer.Id));
+            var closure = new AnimalClosure(animal.Id, DateTimeOffset.UtcNow, reviewer.Id);
+            if (closurePath is not null)
+            {
+                Save(closurePath, [.. closures, closure]);
+            }
+
+            closures.Add(closure);
         }
     }
 
@@ -275,6 +299,11 @@ public sealed class AdoptionApplicationService
             {
                 throw new InvalidOperationException(
                     "This animal is not closed to applications.");
+            }
+
+            if (closurePath is not null)
+            {
+                Save(closurePath, closures.FindAll(closure => closure.AnimalId != animalId));
             }
 
             closures.RemoveAll(closure => closure.AnimalId == animalId);
@@ -329,9 +358,9 @@ public sealed class AdoptionApplicationService
         }
     }
 
-    private static void Save(
+    private static void Save<T>(
         string path,
-        List<AdoptionApplication> snapshot)
+        List<T> snapshot)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 
