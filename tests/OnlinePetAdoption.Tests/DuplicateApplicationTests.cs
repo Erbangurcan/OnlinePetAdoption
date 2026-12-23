@@ -4,7 +4,8 @@ namespace OnlinePetAdoption.Tests;
 
 // K-07 CR-01, agreed on 22 December 2026: the same applicant cannot have more
 // than one active (Submitted) application for the same animal (SR-04, T7).
-// Applying again after a rejection and exact ID comparison are team assumptions.
+// Applying again after a rejection is a team assumption. CR-04, agreed on
+// 23 December 2026: IDs that differ only in letter case are the same applicant.
 public class DuplicateApplicationTests
 {
     private static readonly AdoptionAnimal Milo = new(Id: 1, IsAvailable: true);
@@ -48,14 +49,17 @@ public class DuplicateApplicationTests
         Assert.Single(service.GetForAnimal(Hazel.Id));
     }
 
-    [Fact]
-    public void Submit_ApplicantIdDifferingOnlyInCase_IsAccepted()
+    [Theory]
+    [InlineData("A101", "a101")]
+    [InlineData("applicant-001", "APPLICANT-001")]
+    public void Submit_ApplicantIdDifferingOnlyInCase_IsRefusedWithoutSaving(string first, string second)
     {
-        service.Submit(Milo, "applicant-001");
+        service.Submit(Milo, first);
 
-        service.Submit(Milo, "Applicant-001");
+        Assert.ThrowsAny<InvalidOperationException>(() => service.Submit(Milo, second));
 
-        Assert.Equal(2, service.GetForAnimal(Milo.Id).Count);
+        var stored = Assert.Single(service.GetForAnimal(Milo.Id));
+        Assert.Equal(first, stored.ApplicantId);
     }
 
     [Fact]

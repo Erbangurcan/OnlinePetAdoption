@@ -323,6 +323,25 @@ public sealed class AdoptionWebFlowTests : IAsyncLifetime
         Assert.Equal(countBefore, ApplicationCount());
     }
 
+    // K-07 CR-04: the stored ID also matches in another letter case after a restart.
+    [Fact]
+    public async Task SubmitDuplicateApplication_WithDifferentLetterCase_IsRefusedAfterRestart()
+    {
+        await SubmitAndGetReceiptPathAsync();
+        var countBefore = ApplicationCount();
+
+        await StopAsync();
+        await StartAsync();
+
+        using var duplicate = await SubmitAsync(animalId: 1, ApplicantId.ToUpperInvariant());
+
+        Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
+        Assert.Contains(
+            "You already have an active application for Milo.",
+            await duplicate.Content.ReadAsStringAsync());
+        Assert.Equal(countBefore, ApplicationCount());
+    }
+
     private int ApplicationCount()
     {
         using var file = File.OpenRead(StoragePath);
