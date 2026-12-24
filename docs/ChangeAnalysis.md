@@ -122,6 +122,44 @@ because the change touches the single placement rule. The status name, the text
 the applicant sees and whether staff enter a reason are open. A full analysis
 belongs to the new card.
 
+#### CR-03 full analysis (K-18)
+
+Analysed by Ayça for [K-18](https://github.com/Erbangurcan/OnlinePetAdoption/issues/49) on 24 December 2026, before any code. It builds on K-17 (CR-02, [PR #57](https://github.com/Erbangurcan/OnlinePetAdoption/pull/57), merged on 25 December), which added closures and data format 5.
+
+**How a placement works today.** An animal is placed when one of its applications is Approved (`IsPlaced`). Approval closes the other Submitted applications with a reason (SR-11). Nothing can leave Approved.
+
+**Proposed rule.** Authorized staff can cancel a placement when the approved applicant withdraws or does not come. The Approved application moves to a new final status, the animal is no longer placed and becomes available again. The applications closed by that placement stay Closed. New applications, and a new placement, are then possible.
+
+| Item | Proposal | Status |
+|---|---|---|
+| Where the change is stored | A new application status after Approved, with a history entry (status, time, reviewer, reason). No separate store: the placement is the Approved application, so cancelling it is a status change. | Design decision (K-18) |
+| Status name | `Cancelled` | Team assumption, agreed by Efe on #49 |
+| Reason | Staff must choose one of two reasons: "The applicant withdrew." or "The applicant did not come." No free text, because Q10 names exactly these two cases. | Team assumption, agreed by Efe on #49 |
+| What the applicant sees | Status Cancelled and the chosen reason, no staff ID (SR-12) | Team assumption, agreed by Efe on #49 |
+| Same applicant applies again | Allowed. CR-01 (BR-05) blocks only a second Submitted application, so neither the cancelled applicant nor the applicants whose applications were closed are refused. | Team assumption, agreed by Efe on #49 |
+| Who can cancel | Staff only, checked before the application is read (SR-07) | Follows SR-07 |
+| Refused cases | Not staff; application not Approved (Submitted, Rejected, Closed, Cancelled); unknown application (404). Nothing changes. | Follows SR-07, SR-08, SR-13 |
+| Closed applications | Stay Closed with their original reason | Decided (Q10) |
+| Closure by staff (CR-02) | A placed animal cannot be closed today. After a cancellation, staff can close it like any available animal. | Follows K-17 |
+| Concurrency | Cancelling, approving, submitting and closing use the same lock, so a cancellation and a new approval cannot overlap. There is at most one Approved application per animal at any time. | Follows SR-10 |
+| Data format | A new status value cannot be read by an older release, so the data format version increases from 5 to 6. Rollback then refuses older packages. | Agreed by Efe on #49 |
+
+**Requirement changes** (for Efe, K-03 owner):
+
+| Item | Change |
+|---|---|
+| SR-09 | A placement is the Approved application until it is cancelled. |
+| SR-10 | At most one *active* placement per animal; a cancelled placement does not count. |
+| SR-11 | Unchanged. Add that cancelling a placement does not reopen the applications it closed. |
+| SR-12 | The cancellation is a status change with reviewer and reason. |
+| New SR-14 | Staff can cancel an Approved application with a reason; the animal becomes available again. |
+| UR-05 | A placement is final unless staff cancel it after a withdrawal or no-show. |
+| State model | Add `Approved --> Cancelled : Cancel [staff, reason]`. |
+| Assumptions (Requirements 2.8) | Remove "A placement cannot be undone in the system until CR-03 is implemented". |
+| New acceptance test T9 | Cancel a placement, then a new application and a new placement succeed; the closed applications stay Closed; repeated or unauthorized cancellation changes nothing; also after a restart. |
+
+**Decisions.** The four open points were asked on [#49](https://github.com/Erbangurcan/OnlinePetAdoption/issues/49) on 24 December. Efe agreed with all four the same day and asked that they are recorded as team assumptions, because the client did not decide them in Q10. He will add the final requirement wording in K-21. Erban, who answered Q10 in the client role, was asked to confirm. The requirement changes above are proposals for K-21.
+
 ### CR-04 Letter case in applicant IDs
 
 | Item | Record |
