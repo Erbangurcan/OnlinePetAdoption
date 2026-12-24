@@ -37,8 +37,8 @@ All five are real defects from this project. None is a controlled exercise.
 
 | Question | Answer |
 |---|---|
-| Where were they found? | Before merge: DEF-02 (boundary test), DEF-05 (review). After merge: DEF-01, DEF-03, DEF-04. |
-| Who found the escaped ones? | Not the PR reviewer. DEF-01 was found by the next card's walkthrough, DEF-03 by CI and DEF-04 by an independent setup. |
+| Where were they found? | Before merge: DEF-05 (review). After merge: DEF-01, DEF-02, DEF-03, DEF-04. DEF-02 had been on `main` since PR #4 (17 Dec) when the K-16 boundary tests found it on 22 Dec. |
+| Who found the escaped ones? | Not the PR reviewer. DEF-01 was found by the next card's walkthrough, DEF-02 by later boundary tests, DEF-03 by CI and DEF-04 by an independent setup. |
 | Common cause | Four of five come from something that changed in one place and not in another: views and status (DEF-01), validation and storage (DEF-02), workflow and project (DEF-03), behavior and README (DEF-04). DEF-05 is a rule that was stated but not applied everywhere. |
 | What reviews checked | The diff. None of the escaped defects was visible in the diff alone: each needed a question about something outside it. |
 
@@ -76,7 +76,7 @@ K-03's PRs #42 and #44 merged on 23 Dec, after its issue was closed; they are re
 ### 3.2 WIP
 
 - Board at the snapshot: Backlog 7, Ready 3, In Progress 0 of 4, Review 2 of 2 (K-17, K-19), Done 18.
-- Highest total WIP from the proxies: **6**, on 22 Dec from 22:39 to 23:45 (K-03, K-07, K-13, K-14, K-15, K-16). That equals the combined limit of 6 (4 + 2). Two of those cards, K-03 and K-13, were waiting for the client session, not being worked on.
+- Highest total WIP from the proxies: **6**, on 22 Dec from 22:39 to 23:30 (K-03, K-07, K-12, K-13, K-15, K-16), and again from 23:45 to 00:16 with K-14 in place of K-12. That equals the combined limit of 6 (4 + 2). Two of those cards, K-03 and K-13, were waiting for the client session, not being worked on.
 - Highest number of open, non-draft PRs: **4**, on 23 Dec from 00:44 to 00:55 (K-03, K-07, K-13, K-14). A card can keep an open PR while it waits in In Progress, so this count is an upper bound for the Review column. The board history cannot show where these four cards were. On the board at 22 Dec 22:38, Review showed 2 of 2.
 
 ### 3.3 Throughput
@@ -96,7 +96,7 @@ K-03's PRs #42 and #44 merged on 23 Dec, after its issue was closed; they are re
 
 Completed cards (n = 18): **median 10.6 h**, 85th percentile 54.1 h. Without K-04, which includes six idle days, the median is **8.2 h**.
 
-Nine of the 18 cards took under 2 hours. Every card above 20 hours spent most of that time waiting, not working:
+Eight of the 18 cards took under 2 hours. Every card above 20 hours spent most of that time waiting, not working:
 
 | Card | Cycle time (h) | Main wait |
 |---|---|---|
@@ -142,7 +142,7 @@ The other eight open cards have not started (no commits), so they have no age.
 
 ## 5. Process change 2: a shared review checklist
 
-**Before.** DEF-01 proposed a review checklist on 18 Dec, but it was never adopted as a team policy. In 15 sampled PRs, a "Review Checklist" section appears in 6 (#16, #20, #29 by Efe; #35, #37, #40 by Anıl) and is missing in 9 (#4, #17, #34, #39 by Erban; #8 by Anıl; #21, #27, #38, #41 by Ayça). The sections that were read list questions for that PR only. Three of the five defects escaped review (section 2.2), each because a question outside the diff was not asked.
+**Before.** DEF-01 proposed a review checklist on 18 Dec, but it was never adopted as a team policy. In 15 sampled PRs, a "Review Checklist" section appears in 6 (#16, #20, #29 by Efe; #35, #37, #40 by Anıl) and is missing in 9 (#4, #17, #34, #39 by Erban; #8 by Anıl; #21, #27, #38, #41 by Ayça). The sections that were read list questions for that PR only. Four of the five defects reached `main` without being caught in review (section 2.2), each because a question outside the diff was not asked.
 
 **Change.** This PR adds [.github/pull_request_template.md](../.github/pull_request_template.md). Every new PR starts with five checks, one per defect, and a line for the reviewer to confirm they checked them.
 
@@ -151,8 +151,8 @@ The other eight open cards have not started (no commits), so they have no age.
 | Measure | Before (baseline) |
 |---|---|
 | PRs with the checklist completed | 6 of 15 sampled (40%), none shared |
-| Defects found before merge (review or tests) | 2 of 5 |
-| Defects found after merge | 3 of 5 |
+| Defects found before merge (review or tests) | 1 of 5 |
+| Defects found after merge | 4 of 5 |
 | Changes requested | 3 of 28 PRs |
 
 The change helps if more defects are found before merge than after. Fewer escaped defects alone would not be enough, because fewer PRs remain.

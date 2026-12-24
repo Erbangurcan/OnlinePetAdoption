@@ -13,7 +13,7 @@ Closes #<!-- issue number --> (K-<!-- id -->)
 
 ## Review checklist
 
-Each item comes from a defect in [DefectLog.md](../docs/DefectLog.md). Tick it, or write why it does not apply.
+Each item comes from a defect in [DefectLog.md](https://github.com/Erbangurcan/OnlinePetAdoption/blob/main/docs/DefectLog.md). Tick it, or write why it does not apply.
 
 - [ ] **Every page that shows a new or changed status or field has a web-level check** (receipt and staff page). DEF-01
 - [ ] **Boundary tests include the limit with surrounding spaces or other normalized input**, and validation uses the same value that is stored. DEF-02
