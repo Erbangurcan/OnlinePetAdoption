@@ -1,0 +1,35 @@
+Rerun on 24 December 2026 of commit 6c7e4e8 (Windows, Python 3.13)
+$ python -m unittest discover -s scripts -p 'test_*.py'
+
+FAIL: test_reports_no_package_when_only_failed_runs_are_left (test_select_rollback_package.SelectTests.test_reports_no_package_when_only_failed_runs_are_left)
+----------------------------------------------------------------------
+    self.assertIsNone(chosen)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^
+AssertionError: {'name': 'online-pet-adoption-b', 'expired': False, 'created_at': '2026-12-19', 'workflow_run': {'id': 1, 'head_sha': 'b', 'head_branch': 'main', 'event': 'push', 'conclusion': 'failure'}} is not None
+
+======================================================================
+FAIL: test_skips_packages_from_runs_that_did_not_succeed (test_select_rollback_package.SelectTests.test_skips_packages_from_runs_that_did_not_succeed)
+----------------------------------------------------------------------
+    self.assertEqual("online-pet-adoption-d", chosen["name"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'online-pet-adoption-d' != 'online-pet-adoption-b'
+- online-pet-adoption-d
+?                     ^
++ online-pet-adoption-b
+?                     ^
+
+======================================================================
+FAIL: test_skips_packages_not_from_a_push_to_main (test_select_rollback_package.SelectTests.test_skips_packages_not_from_a_push_to_main)
+----------------------------------------------------------------------
+    self.assertEqual("online-pet-adoption-d", chosen["name"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'online-pet-adoption-d' != 'online-pet-adoption-b'
+- online-pet-adoption-d
+?                     ^
++ online-pet-adoption-b
+?                     ^
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.002s
+
+FAILED (failures=3)

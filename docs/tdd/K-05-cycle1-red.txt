@@ -1,0 +1,6 @@
+Rerun on 24 December 2026 of commit 3800f4e (Windows, .NET SDK 10.0.405)
+$ dotnet test tests/OnlinePetAdoption.Tests/OnlinePetAdoption.Tests.csproj
+
+tests\OnlinePetAdoption.Tests\StaffReviewServiceTests.cs(8,29): error CS0246: The type or namespace name 'Reviewer' could not be found (are you missing a using directive or an assembly reference?)
+
+Build FAILED: the tests did not compile.

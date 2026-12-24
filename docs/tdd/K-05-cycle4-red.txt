@@ -1,0 +1,28 @@
+Rerun on 24 December 2026 of commit 2414e28 (Windows, .NET SDK 10.0.405)
+$ dotnet test tests/OnlinePetAdoption.Tests/OnlinePetAdoption.Tests.csproj
+
+Failed OnlinePetAdoption.Tests.StaffReviewServiceTests.Approve_ForUnknownApplication_ChecksAuthorityBeforeExistence [335 ms]
+   Assert.Throws() Failure: Exception type was not an exact match
+   Expected: typeof(System.Collections.Generic.KeyNotFoundException)
+   Actual:   typeof(System.ArgumentOutOfRangeException)
+   ---- System.ArgumentOutOfRangeException : Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')
+Failed OnlinePetAdoption.Tests.AdoptionWebFlowTests.Decision_ByApplicant_IsRefusedWithoutDisclosingTheCase(decision: "Approve") [587 ms]
+   Assert.Equal() Failure: Values differ
+   Expected: Found
+   Actual:   NotFound
+Failed OnlinePetAdoption.Tests.AdoptionWebFlowTests.Decision_ByApplicant_IsRefusedWithoutDisclosingTheCase(decision: "Reject") [220 ms]
+   Assert.Equal() Failure: Values differ
+   Expected: Found
+   Actual:   NotFound
+Failed OnlinePetAdoption.Tests.AdoptionWebFlowTests.SignIn_WithInvalidCredentials_DoesNotOpenStaffPages(staffId: "staff001", accessCode: "wrong-code") [13 ms]
+   System.Net.Http.HttpRequestException : Response status code does not indicate success: 404 (Not Found).
+Failed OnlinePetAdoption.Tests.AdoptionWebFlowTests.SignIn_WithInvalidCredentials_DoesNotOpenStaffPages(staffId: "applicant-001", accessCode: "test-access-code") [4 ms]
+   System.Net.Http.HttpRequestException : Response status code does not indicate success: 404 (Not Found).
+Failed OnlinePetAdoption.Tests.AdoptionWebFlowTests.SignIn_WithInvalidCredentials_DoesNotOpenStaffPages(staffId: "staff002", accessCode: "") [2 ms]
+   System.Net.Http.HttpRequestException : Response status code does not indicate success: 404 (Not Found).
+Failed OnlinePetAdoption.Tests.AdoptionWebFlowTests.Approve_ByStaff_ShowsApprovedOnTheReceipt [42 ms]
+   System.Net.Http.HttpRequestException : Response status code does not indicate success: 404 (Not Found).
+Failed OnlinePetAdoption.Tests.AdoptionWebFlowTests.Approve_AfterRejection_ReturnsConflictAndStaysRejectedAfterRestart [34 ms]
+   System.Net.Http.HttpRequestException : Response status code does not indicate success: 404 (Not Found).
+
+Failed!  - Failed:     8, Passed:    10, Skipped:     0, Total:    18, Duration: 3 s - OnlinePetAdoption.Tests.dll (net10.0)
