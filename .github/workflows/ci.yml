@@ -30,8 +30,31 @@ jobs:
       - name: Restore test packages
         run: dotnet restore tests/OnlinePetAdoption.Tests/OnlinePetAdoption.Tests.csproj
 
+      # Before any packaging, so a broken pipeline script also stops the release.
+      - name: Test pipeline scripts
+        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
+
       - name: Run xUnit tests
-        run: dotnet test tests/OnlinePetAdoption.Tests/OnlinePetAdoption.Tests.csproj --configuration Release --no-restore
+        id: tests
+        run: >
+          dotnet test tests/OnlinePetAdoption.Tests/OnlinePetAdoption.Tests.csproj
+          --configuration Release --no-restore
+          --logger "trx;LogFileName=test-results.trx" --results-directory TestResults
+
+      # These two steps also run after failed tests. The failed step keeps the
+      # job red, so nothing below them is packaged or deployed.
+      - name: Report test results
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        run: python3 scripts/report_test_results.py TestResults/test-results.trx
+
+      - name: Upload test results
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ github.sha }}
+          path: TestResults/test-results.trx
+          if-no-files-found: warn
+
       - name: Check the running web host
         shell: bash
         run: |
@@ -100,9 +123,6 @@ jobs:
       # Rollback: runs on pushes to main and on pull requests. The previous
       # package is the newest earlier main commit with the same data format
       # (data-format-version.txt) and an unexpired package.
-      - name: Test rollback package selection
-        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
-
       - name: Select previous compatible package
         id: rollback
         env:
