@@ -1,0 +1,7 @@
+Rerun on 24 December 2026 of commit 7ec329f (Windows, .NET SDK 10.0.405)
+$ dotnet test tests/OnlinePetAdoption.Tests/OnlinePetAdoption.Tests.csproj
+
+tests\OnlinePetAdoption.Tests\StaffReviewServiceTests.cs(31,17): error CS1061: 'AdoptionApplicationService' does not contain a definition for 'Reject' and no accessible extension method 'Reject' accepting a first argument of type 'AdoptionApplicationService' could be found (are you missing a using directive or an assembly reference?)
+tests\OnlinePetAdoption.Tests\StaffReviewServiceTests.cs(33,40): error CS0117: 'ApplicationStatus' does not contain a definition for 'Rejected'
+
+Build FAILED: the tests did not compile.

@@ -1,0 +1,16 @@
+Rerun on 24 December 2026 of commit 85e6fdd (Windows, .NET SDK 10.0.405)
+$ dotnet test tests/OnlinePetAdoption.Tests/OnlinePetAdoption.Tests.csproj
+
+Failed OnlinePetAdoption.Tests.DuplicateApplicationTests.ConcurrentDuplicateSubmissions_StoreExactlyOneApplication [422 ms]
+   Assert.Equal() Failure: Values differ
+   Expected: 1
+   Actual:   2
+Failed OnlinePetAdoption.Tests.DuplicateApplicationTests.Submit_SameApplicantWithSubmittedApplication_IsRefusedWithoutSaving [1 ms]
+   Assert.ThrowsAny() Failure: No exception was thrown
+   Expected: typeof(System.InvalidOperationException)
+Failed OnlinePetAdoption.Tests.AdoptionWebFlowTests.SubmitDuplicateApplication_IsRefusedWithMessageAndStaysRefusedAfterRestart [54 ms]
+   Assert.Equal() Failure: Values differ
+   Expected: Conflict
+   Actual:   Found
+
+Failed!  - Failed:     3, Passed:    35, Skipped:     0, Total:    38, Duration: 4 s - OnlinePetAdoption.Tests.dll (net10.0)

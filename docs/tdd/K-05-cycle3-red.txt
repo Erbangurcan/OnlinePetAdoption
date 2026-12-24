@@ -1,0 +1,8 @@
+Rerun on 24 December 2026 of commit 840ed25 (Windows, .NET SDK 10.0.405)
+$ dotnet test tests/OnlinePetAdoption.Tests/OnlinePetAdoption.Tests.csproj
+
+Failed OnlinePetAdoption.Tests.StaffReviewServiceTests.Approve_ForRejectedApplication_IsRefused [3 ms]
+   Assert.Throws() Failure: No exception was thrown
+   Expected: typeof(System.InvalidOperationException)
+
+Failed!  - Failed:     1, Passed:     7, Skipped:     0, Total:     8, Duration: 2 s - OnlinePetAdoption.Tests.dll (net10.0)

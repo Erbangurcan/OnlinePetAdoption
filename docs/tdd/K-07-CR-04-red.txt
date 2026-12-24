@@ -1,0 +1,15 @@
+Rerun on 24 December 2026 of commit bab1dc0 (Windows, .NET SDK 10.0.405)
+$ dotnet test tests/OnlinePetAdoption.Tests/OnlinePetAdoption.Tests.csproj
+
+Failed OnlinePetAdoption.Tests.DuplicateApplicationTests.Submit_ApplicantIdDifferingOnlyInCase_IsRefusedWithoutSaving(first: "A101", second: "a101") [2 ms]
+   Assert.ThrowsAny() Failure: No exception was thrown
+   Expected: typeof(System.InvalidOperationException)
+Failed OnlinePetAdoption.Tests.DuplicateApplicationTests.Submit_ApplicantIdDifferingOnlyInCase_IsRefusedWithoutSaving(first: "applicant-001", second: "APPLICANT-001") [< 1 ms]
+   Assert.ThrowsAny() Failure: No exception was thrown
+   Expected: typeof(System.InvalidOperationException)
+Failed OnlinePetAdoption.Tests.AdoptionWebFlowTests.SubmitDuplicateApplication_WithDifferentLetterCase_IsRefusedAfterRestart [579 ms]
+   Assert.Equal() Failure: Values differ
+   Expected: Conflict
+   Actual:   Found
+
+Failed!  - Failed:     3, Passed:    48, Skipped:     0, Total:    51, Duration: 4 s - OnlinePetAdoption.Tests.dll (net10.0)
