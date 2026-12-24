@@ -168,6 +168,7 @@ for pull requests targeting main and pushes to main.
 - Application build
 - Package restoration
 - Automated xUnit tests
+- Test summary and result file, also when tests fail
 - Application health check
 - Versioned Docker image, test deployment and package upload
 - Rollback rehearsal with the previous compatible package
@@ -183,6 +184,7 @@ before integration into the main branch.
 - [Project Issues](https://github.com/Erbangurcan/OnlinePetAdoption/issues)
 - [Project Kickoff and Working Agreement](docs/OnlinePetAdoption_Kickoff.md)
 - [Independent Setup Record](docs/IndependentSetup.md)
+- [CI Test Reporting and Failure Analysis](docs/PipelineReport.md)
 
 ## 12. Project Scope
 

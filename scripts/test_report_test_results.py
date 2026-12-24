@@ -1,6 +1,8 @@
 import contextlib
 import io
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -88,6 +90,20 @@ class ReportTests(unittest.TestCase):
                 self.assertEqual(1, code)
                 self.assertIn("No readable test results", summary)
                 self.assertIn("::error", output)
+
+    def test_script_prints_symbols_on_a_console_without_unicode(self):
+        script = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                              "report_test_results.py")
+        with tempfile.TemporaryDirectory() as folder:
+            results = os.path.join(folder, "results.trx")
+            with open(results, "w", encoding="utf-8") as file:
+                file.write(trx(result("A.Bad", "Failed", "\u2193 (pos 0)")))
+            run = subprocess.run(
+                [sys.executable, script, results], capture_output=True,
+                env={**os.environ, "PYTHONIOENCODING": "ascii",
+                     "GITHUB_STEP_SUMMARY": ""})
+        self.assertEqual(0, run.returncode, run.stderr.decode())
+        self.assertIn("\u2193 (pos 0)", run.stdout.decode("utf-8"))
 
 
 if __name__ == "__main__":
