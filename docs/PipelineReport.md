@@ -88,12 +88,13 @@ These are real failures from the project history.
 | Gate | Evidence | Result |
 |---|---|---|
 | CI | The public branch data of `main` lists `verify` as a required check, enforced for everyone. The last commit of all 26 merged pull requests passed it. | Enforced by GitHub |
-| Review | All 26 merged pull requests were approved by another member, 25 of them on the last commit. PR #15 received one more commit (`c6a178c`) after its approval. | Followed by the team |
-| Review setting | On 24 December, PR #57 had passed CI and had no review, and GitHub reported it as ready to merge (`mergeable_state: clean`). A required review would be reported as `blocked`. | Appears not to be enforced |
+| Review | GitHub shows "At least 1 approving review is required to merge this pull request" on open pull requests, for example #58. All 26 merged pull requests were approved by another member. | Enforced by GitHub |
+| Approval after new commits | 25 of the 26 approvals were given on the last commit. PR #15 received one more commit (`c6a178c`) after its approval and was merged. | Not checked |
 
-The review settings are visible only to the repository owner. To enforce DR-01,
-the owner should check in the protection rule for `main` that a pull request
-with one approval is required, and that new commits dismiss older approvals.
+The review settings are visible only to the repository owner. Whether a new
+commit dismisses an older approval could not be checked from outside, and
+PR #15 suggests that it did not at that time. The owner can confirm it in the
+protection rule for `main`.
 
 ## 5. Secrets
 
