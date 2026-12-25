@@ -2,13 +2,14 @@
 
 - Card: [K-25, issue #53](https://github.com/Erbangurcan/OnlinePetAdoption/issues/53). Owner: Efe Şamil Sarıgül
 - Criteria: walkthroughs A to E in [ClientScenario.md](ClientScenario.md) and the acceptance tests in [Requirements.md](Requirements.md), section 11
-- Status: **In progress.** The acceptance scenarios passed. The participant session and the acceptance decision are still open.
+- Status: **In progress.** The acceptance scenarios passed. Feedback on a video of the site is recorded. The hands-on session and the acceptance decision are still open.
 
 | Part | Status |
 |---|---|
 | 1. Acceptance scenarios | Done, 25 of 25 steps passed |
-| 2. Participant session | Pending, no session has taken place |
-| 3. Findings | Pending |
+| 2.1 Feedback on a video | Done, 25 December 2026 |
+| 2.2 Hands-on session | Pending, nobody has used the site in a session yet |
+| 3. Findings | 10 recorded, decisions are proposals |
 | 4. Acceptance decision | Pending |
 
 ## 1. Acceptance scenarios
@@ -78,7 +79,23 @@ Requirements: SR-12, SR-14, T9
 | Cancel it again | 409, nothing changes | HTTP 409, Cancelled | Pass |
 | Restart. The same applicant applies again and is approved | New application accepted and Approved, Milo Adopted | HTTP 302 and 302. Approved. Milo: Adopted | Pass |
 
-## 2. Participant session
+## 2. Participant feedback
+
+### 2.1 Feedback on a video
+
+| Item | Record |
+|---|---|
+| Date | 25 December 2026 |
+| Participant | Friend of Efe |
+| Format | Watched a 3-minute screen recording of the site, then sent a written comment in Turkish through Efe |
+| Shown | `main` at `aceaf98` with synthetic data and Turkish captions: catalog, application, duplicate, staff sign-in, approval, cancellation, temporary closure, rejection, restart and sign-out |
+| Result | Findings AF-01 to AF-10 in section 3 |
+
+Overall, the participant found the site simple and clear and the rules well built for a course project, but not ready for a real shelter.
+
+Limits: the participant watched the site and did not use it. The captions explained each step. This is an opinion on the design and the rules, not a usability test, and it does not show whether a user can complete the tasks alone.
+
+### 2.2 Hands-on session
 
 **Pending.** This section is filled in only after a real session.
 
@@ -109,13 +126,24 @@ Questions after the tasks:
 
 | ID | Finding | Requirement | Decision (fix, defer or no change) | Link |
 |---|---|---|---|---|
-| Pending | | | | |
+| AF-01 | The purpose of the site, how to apply and the animal states are clear. | UR-01, UR-02, SR-01 | No change | Section 2.1 |
+| AF-02 | The difference between Unavailable and Temporarily closed needs a short explanation. | SR-01, SR-15 | Proposed: defer | Section 2.1 |
+| AF-03 | Seeing the result, the history and the reason for a closed or cancelled application is good, but a rejected application shows no reason. | UR-03, SR-12 | Proposed: ask the client role, a reason for a rejection was never discussed | Section 2.1 |
+| AF-04 | Keeping the page link is inconvenient. A search by application number or a notification would be easier. | UR-03 | Proposed: defer, notifications are out of scope (IR-05) | [Review](ValidationEvidence.md) |
+| AF-05 | The staff page is tidy with a few applications. With dozens it needs a filter, a search or groups by status. | UR-04, UR-06 | Proposed: defer, the demo data is small | Section 2.1 |
+| AF-06 | The long reference codes and the UTC times are tiring to read. | SR-04, SR-12 | Proposed: defer | Section 2.1 |
+| AF-07 | Closing the other applications at approval is too early. After the cancellation, B-102 stayed closed. They could wait until the handover. | SR-09, SR-11, BR-07 | Proposed: no change, the client role decided this in Q5, Q6 and Q10. Show the finding to the client role | [Decisions](ValidationEvidence.md) |
+| AF-08 | Cancelling a placement, and closing an animal without deleting its applications, make sense. | UR-05, UR-07 | No change | Section 2.1 |
+| AF-09 | Staff should be able to add a reason when they close an animal. | SR-15 | Proposed: defer, listed in Requirements.md section 13.1 | [Requirements](Requirements.md) |
+| AF-10 | A real shelter also needs photos, age and health of the animals, and contact details and basic questions for applicants. | SR-01, SR-03 | Proposed: defer, the project uses synthetic data and one applicant ID only | Section 2.1 |
+
+The decisions are proposals by Efe. They become final with the decision of the client role in section 4.
 
 Known limits before the session: anyone with the link can open a receipt (Q7), and there are no notifications. Both are listed in the requirements.
 
 ## 4. Acceptance decision
 
-**Pending.** The simulated client role decides after section 2 and 3 are complete.
+**Pending.** The simulated client role decides after sections 2 and 3 are complete, and should answer AF-03 and AF-07 in particular.
 
 | Date | Role and name | Decision | Conditions |
 |---|---|---|---|
