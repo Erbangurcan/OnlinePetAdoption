@@ -10,7 +10,15 @@ public enum ApplicationStatus
     Submitted,
     Approved,
     Rejected,
-    Closed
+    Closed,
+    Cancelled
+}
+
+// K-18 CR-03: why staff cancel a placement (team assumption on #49).
+public enum CancellationReason
+{
+    Withdrew,
+    DidNotCome
 }
 
 public sealed record Reviewer(string Id, bool IsStaff);
@@ -185,6 +193,10 @@ public sealed class AdoptionApplicationService
             return decided;
         }
     }
+
+    // K-18 CR-03: not implemented yet.
+    public AdoptionApplication CancelPlacement(Guid id, Reviewer reviewer, CancellationReason reason) =>
+        throw new NotImplementedException();
 
     private static void CloseCompetingApplications(
         List<AdoptionApplication> snapshot,
