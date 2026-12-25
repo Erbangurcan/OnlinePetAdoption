@@ -14,6 +14,23 @@ public sealed class IndexModel(AdoptionApplicationService service) : PageModel
 
     public IActionResult OnPostReject(Guid id) => Decide(() => service.Reject(id, CurrentReviewer));
 
+    // CR-02: temporarily close an animal to applications, or reopen it.
+    public IActionResult OnPostCloseAnimal(int animalId)
+    {
+        var animal = ShelterCatalog.Find(animalId);
+        return animal is null
+            ? NotFound()
+            : Decide(() => service.CloseToApplications(
+                new AdoptionAnimal(animal.Id, animal.IsAvailable), CurrentReviewer));
+    }
+
+    public IActionResult OnPostReopenAnimal(int animalId) =>
+        Decide(() => service.ReopenToApplications(animalId, CurrentReviewer));
+
+    public AnimalClosure? ClosureOf(int animalId) => service.FindClosure(animalId);
+
+    public bool IsPlaced(int animalId) => service.IsPlaced(animalId);
+
     public async Task<IActionResult> OnPostSignOutAsync()
     {
         await HttpContext.SignOutAsync();

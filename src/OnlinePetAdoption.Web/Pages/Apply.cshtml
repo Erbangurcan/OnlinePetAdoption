@@ -8,7 +8,11 @@
     <a class="back-link" asp-page="/Index">← All animals</a>
     <div class="panel">
         <h1 id="application-title">Apply for @Model.Animal.Name</h1>
-        @if (Model.Animal.IsAvailable)
+        @if (Model.IsTemporarilyClosed)
+        {
+            <p>@Model.Animal.Name is temporarily closed to new applications. Please check again later.</p>
+        }
+        else if (Model.Animal.IsAvailable)
         {
             <form method="post" asp-page="/Apply" asp-route-animalId="@Model.Animal.Id">
                 <div asp-validation-summary="ModelOnly" class="validation"></div>

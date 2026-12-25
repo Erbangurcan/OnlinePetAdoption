@@ -19,6 +19,9 @@ public sealed record Reviewer(string Id, bool IsStaff);
 public sealed class DuplicateApplicationException(string message)
     : InvalidOperationException(message);
 
+// K-17 CR-02: an animal that staff have temporarily closed to applications.
+public sealed record AnimalClosure(int AnimalId, DateTimeOffset ClosedAt, string ReviewerId);
+
 public sealed record ApplicationHistoryEntry(
     ApplicationStatus Status,
     DateTimeOffset Timestamp,
@@ -40,7 +43,9 @@ public sealed class AdoptionApplicationService
 {
     private readonly object gate = new();
     private readonly string? storagePath;
+    private readonly string? closurePath;
     private readonly List<AdoptionApplication> applications;
+    private readonly List<AnimalClosure> closures;
 
     public AdoptionApplicationService(string? storagePath = null)
     {
@@ -48,20 +53,11 @@ public sealed class AdoptionApplicationService
             ? null
             : Path.GetFullPath(storagePath);
 
-        if (this.storagePath is not null &&
-            File.Exists(this.storagePath))
-        {
-            using var file = File.OpenRead(this.storagePath);
+        // applications.json -> applications.closures.json, in the same folder.
+        closurePath = Path.ChangeExtension(this.storagePath, ".closures.json");
 
-            applications =
-                JsonSerializer.Deserialize<List<AdoptionApplication>>(file)
-                ?? throw new InvalidDataException(
-                    "The application store must contain a list of applications.");
-        }
-        else
-        {
-            applications = [];
-        }
+        applications = Load<AdoptionApplication>(this.storagePath);
+        closures = Load<AnimalClosure>(closurePath);
     }
 
     public AdoptionApplication Submit(
@@ -93,6 +89,12 @@ public sealed class AdoptionApplicationService
             {
                 throw new InvalidOperationException(
                     "This animal has already been adopted.");
+            }
+
+            if (IsClosedUnsafe(animal.Id))
+            {
+                throw new InvalidOperationException(
+                    "This animal is temporarily closed to applications.");
             }
 
             // CR-01: one active application per applicant and animal. Checked
@@ -127,10 +129,7 @@ public sealed class AdoptionApplicationService
 
     private AdoptionApplication Decide(Guid id, Reviewer reviewer, ApplicationStatus decision)
     {
-        if (!reviewer.IsStaff)
-        {
-            throw new UnauthorizedAccessException("Only authorized staff may review applications.");
-        }
+        RequireStaff(reviewer, "Only authorized staff may review applications.");
 
         lock (gate)
         {
@@ -149,6 +148,13 @@ public sealed class AdoptionApplicationService
             if (decision == ApplicationStatus.Approved && IsPlacedUnsafe(current.AnimalId))
             {
                 throw new InvalidOperationException("This animal already has a finalized placement.");
+            }
+
+            // CR-02: only approval is blocked. Staff may still reject.
+            if (decision == ApplicationStatus.Approved && IsClosedUnsafe(current.AnimalId))
+            {
+                throw new InvalidOperationException(
+                    "This animal is temporarily closed to applications. Reopen it before approving.");
             }
 
             var decidedAt = DateTimeOffset.UtcNow;
@@ -224,6 +230,84 @@ public sealed class AdoptionApplicationService
         applications.Exists(application =>
             application.AnimalId == animalId && application.Status == ApplicationStatus.Approved);
 
+    // CR-02: checked inside the same lock as approval, so an animal cannot be
+    // closed and placed at the same time.
+    public void CloseToApplications(AdoptionAnimal animal, Reviewer reviewer)
+    {
+        RequireStaff(reviewer, "Only authorized staff may close or reopen an animal.");
+
+        lock (gate)
+        {
+            if (!animal.IsAvailable || IsPlacedUnsafe(animal.Id))
+            {
+                throw new InvalidOperationException(
+                    "Only an available animal can be closed to applications.");
+            }
+
+            if (IsClosedUnsafe(animal.Id))
+            {
+                throw new InvalidOperationException(
+                    "This animal is already closed to applications.");
+            }
+
+            var closure = new AnimalClosure(animal.Id, DateTimeOffset.UtcNow, reviewer.Id);
+            if (closurePath is not null)
+            {
+                Save(closurePath, [.. closures, closure]);
+            }
+
+            closures.Add(closure);
+        }
+    }
+
+    public void ReopenToApplications(int animalId, Reviewer reviewer)
+    {
+        RequireStaff(reviewer, "Only authorized staff may close or reopen an animal.");
+
+        lock (gate)
+        {
+            if (!IsClosedUnsafe(animalId))
+            {
+                throw new InvalidOperationException(
+                    "This animal is not closed to applications.");
+            }
+
+            if (closurePath is not null)
+            {
+                Save(closurePath, closures.FindAll(closure => closure.AnimalId != animalId));
+            }
+
+            closures.RemoveAll(closure => closure.AnimalId == animalId);
+        }
+    }
+
+    public bool IsClosedToApplications(int animalId)
+    {
+        lock (gate)
+        {
+            return IsClosedUnsafe(animalId);
+        }
+    }
+
+    public AnimalClosure? FindClosure(int animalId)
+    {
+        lock (gate)
+        {
+            return closures.Find(closure => closure.AnimalId == animalId);
+        }
+    }
+
+    private bool IsClosedUnsafe(int animalId) =>
+        closures.Exists(closure => closure.AnimalId == animalId);
+
+    private static void RequireStaff(Reviewer reviewer, string message)
+    {
+        if (!reviewer.IsStaff)
+        {
+            throw new UnauthorizedAccessException(message);
+        }
+    }
+
     public IReadOnlyList<AdoptionApplication> GetAll()
     {
         lock (gate)
@@ -252,9 +336,23 @@ public sealed class AdoptionApplicationService
         }
     }
 
-    private static void Save(
+    private static List<T> Load<T>(string? path)
+    {
+        if (path is null || !File.Exists(path))
+        {
+            return [];
+        }
+
+        using var file = File.OpenRead(path);
+
+        return JsonSerializer.Deserialize<List<T>>(file)
+            ?? throw new InvalidDataException(
+                $"{Path.GetFileName(path)} must contain a list.");
+    }
+
+    private static void Save<T>(
         string path,
-        List<AdoptionApplication> snapshot)
+        List<T> snapshot)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 

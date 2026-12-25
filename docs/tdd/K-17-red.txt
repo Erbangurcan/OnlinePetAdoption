@@ -1,0 +1,40 @@
+Failure messages from GitHub Actions. Stack traces and times are left out.
+
+== Cycle 1, d56869c, run 84
+Failed AnimalClosureServiceTests.Close_RefusesNewApplicationsForThatAnimalOnly
+  Assert.True() Failure. Expected: True. Actual: False
+Failed AnimalClosureServiceTests.RepeatedCloseOrReopen_IsRefused
+  Assert.ThrowsAny() Failure: No exception was thrown. Expected: typeof(System.InvalidOperationException)
+Failed AnimalClosureServiceTests.Close_ForUnavailableOrPlacedAnimal_IsRefused
+  Assert.ThrowsAny() Failure: No exception was thrown. Expected: typeof(System.InvalidOperationException)
+Failed AnimalClosureServiceTests.Close_KeepsSubmittedApplicationsAndRefusesTheirApproval
+  Assert.ThrowsAny() Failure: No exception was thrown. Expected: typeof(System.InvalidOperationException)
+Failed AnimalClosureServiceTests.CloseAndReopen_WithoutStaffAuthority_ChangeNothing
+  Assert.Throws() Failure: No exception was thrown. Expected: typeof(System.UnauthorizedAccessException)
+Failed AnimalClosureServiceTests.ConcurrentCloseAndApproval_LetExactlyOneSucceed
+  Assert.Equal() Failure: Values differ. Expected: 1. Actual: 2
+Failed!  - Failed: 6, Passed: 53, Skipped: 0, Total: 59
+
+== Cycle 2, 73055b3, run 86
+Failed AnimalClosureStorageTests.Closure_AfterRestart_StillRefusesApplicationsAndApproval
+  Assert.True() Failure. Expected: True. Actual: False
+Failed AnimalClosureStorageTests.Closing_DoesNotChangeTheStoredApplications
+  Assert.True() Failure. Expected: True. Actual: False
+Failed AnimalClosureStorageTests.Reopening_AfterRestart_StaysOpen
+  System.InvalidOperationException : This animal is not closed to applications.
+Failed AnimalClosureStorageTests.Start_WithAnEmptyClosureStore_IsRefused
+  Assert.Throws() Failure: No exception was thrown. Expected: typeof(System.IO.InvalidDataException)
+Failed!  - Failed: 4, Passed: 60, Skipped: 0, Total: 64
+
+== Cycle 3, 77a502b, run 88
+Failed AnimalClosureWebTests.CloseAndReopen_WithoutStaffAuthority_ChangeNothing
+  Assert.Contains() Failure: Sub-string not found. Not found: "Temporarily closed"
+Failed AnimalClosureWebTests.CloseAnimal_ThatIsUnknownUnavailableOrAlreadyClosed_IsRefused
+  Assert.Equal() Failure: Values differ. Expected: NotFound. Actual: OK
+Failed AnimalClosureWebTests.ClosedAnimal_IsShownInTheCatalogWithoutAnApplicationForm
+  Assert.Contains() Failure: Sub-string not found. Not found: "Temporarily closed"
+Failed AnimalClosureWebTests.StaffPage_ShowsTheClosureAndOffersOnlyPossibleActions
+  Assert.Contains() Failure: Sub-string not found. Not found: "Close Milo to applications"
+Failed AnimalClosureWebTests.ClosedAnimal_KeepsApplicationsAndRefusesApprovalUntilReopenedAcrossRestarts
+  Assert.Equal() Failure: Values differ. Expected: Found. Actual: OK
+Failed!  - Failed: 5, Passed: 64, Skipped: 0, Total: 69

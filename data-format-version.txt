@@ -2,4 +2,4 @@
 # Increase it when an older release would misread stored data or lose fields
 # when it saves. Rollback only selects packages with the same version.
 # See docs/DeploymentAndRollback.md, section 6.
-4
+5
