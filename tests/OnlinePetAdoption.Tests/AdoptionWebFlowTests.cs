@@ -17,6 +17,25 @@ public sealed class AdoptionWebFlowTests : IAsyncLifetime
     private readonly DirectoryInfo dataDirectory =
         Directory.CreateTempSubdirectory("pet-adoption-test-");
 
+    [Fact]
+    public async Task Receipt_ForUnknownApplication_ReturnsNotFoundWithoutChangingData()
+    {
+        await SubmitAndGetReceiptPathAsync();
+        var before = await File.ReadAllTextAsync(StoragePath);
+
+        using var response = await client.GetAsync(
+            $"/applications/{Guid.Empty}");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotContain(ApplicantId, body);
+        Assert.DoesNotContain("Application history", body);
+
+        var after = await File.ReadAllTextAsync(StoragePath);
+        Assert.Equal(before, after);
+    }
+
     private WebApplication? app;
     private HttpClient client = null!;
 
