@@ -60,6 +60,8 @@ the project. The policy record is in the
 - Application status retrieval
 - Authorized staff review (approve or reject)
 - Single placement per animal: approval closes competing applications with a reason
+- Placement cancellation with a reason, which makes the animal available again
+- Temporary closing and reopening of an animal by staff
 - Application history with decision times, reviewer shown to staff only
 - Persistent JSON storage
 - Application validation
@@ -69,7 +71,8 @@ the project. The policy record is in the
 
 ## 6. Planned Features
 
-- Changes agreed with the client (K-07)
+- None. The agreed changes CR-01 to CR-04 are implemented. Deferred items are
+  in [Requirements.md](docs/Requirements.md), section 13.1.
 
 ## 7. Installation
 
@@ -133,6 +136,8 @@ Never commit access codes to the repository.
 
 Approving an application finalizes the placement: the animal is shown as
 Adopted and other submitted applications for it are closed with a reason.
+If the applicant withdraws or does not come, staff can cancel the placement.
+Staff can also close an animal to applications temporarily and reopen it.
 
 ## 8. Running Tests
 
@@ -152,6 +157,9 @@ Applications are stored in a local JSON file. With the run command above it
 is created in the project folder:
 
 `src/OnlinePetAdoption.Web/App_Data/applications.json`
+
+Temporarily closed animals are stored next to it in
+`applications.closures.json`.
 
 The storage location can be configured through the
 Adoptions__StoragePath environment variable.

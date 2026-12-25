@@ -21,10 +21,10 @@ Run on a local test instance of `main` with synthetic data. Use synthetic applic
 
 | ID | Potential change | Why it comes up | Affected requirements | Status |
 |---|---|---|---|---|
-| CR-01 | Refuse a second Submitted application from the same applicant for the same animal. | Q9: the current code allows duplicates, which adds noise to the staff queue. | SR-04, FS-01, decision table row 5, Q9 | Agreed on 22 December 2026, not implemented |
-| CR-02 | Let staff temporarily close an animal to new applications (for example for medical care). Its Submitted applications are kept, and cannot be approved until the animal is reopened. The first proposal was to close them. | Q8: suspension is not supported, so staff cannot stop new applications without a placement. | SR-01, SR-08, BR-01, state model, Q8 | Agreed with this change on 22 December 2026, not implemented |
-| CR-03 | Let authorized staff make an animal available again when the approved applicant does not come or withdraws. Applications that were closed stay closed. | Q10: found by the independent reviewer (IR-04). | SR-09, SR-10, SR-11, UR-05, state model | Agreed on 23 December 2026, not implemented |
-| CR-04 | Compare applicant IDs without letter case. | Q11: found by the independent reviewer (IR-02). | SR-04, CR-01 | Agreed on 23 December 2026, not implemented |
+| CR-01 | Refuse a second Submitted application from the same applicant for the same animal. | Q9: the current code allows duplicates, which adds noise to the staff queue. | SR-04, FS-01, decision table row 5, Q9 | Agreed on 22 December 2026, implemented in K-07 ([PR #40](https://github.com/Erbangurcan/OnlinePetAdoption/pull/40)) |
+| CR-02 | Let staff temporarily close an animal to new applications (for example for medical care). Its Submitted applications are kept, and cannot be approved until the animal is reopened. The first proposal was to close them. | Q8: suspension is not supported, so staff cannot stop new applications without a placement. | SR-01, SR-08, BR-01, state model, Q8 | Agreed with this change on 22 December 2026, implemented in K-17 ([PR #57](https://github.com/Erbangurcan/OnlinePetAdoption/pull/57)) |
+| CR-03 | Let authorized staff make an animal available again when the approved applicant does not come or withdraws. Applications that were closed stay closed. | Q10: found by the independent reviewer (IR-04). | SR-09, SR-10, SR-11, UR-05, state model | Agreed on 23 December 2026, implemented in K-18 ([PR #63](https://github.com/Erbangurcan/OnlinePetAdoption/pull/63)) |
+| CR-04 | Compare applicant IDs without letter case. | Q11: found by the independent reviewer (IR-02). | SR-04, CR-01 | Agreed on 23 December 2026, implemented in K-07 ([PR #43](https://github.com/Erbangurcan/OnlinePetAdoption/pull/43)) |
 
 Only confirmed changes go to K-07 ([#12](https://github.com/Erbangurcan/OnlinePetAdoption/issues/12)) with the affected rule and acceptance criterion.
 
@@ -49,6 +49,7 @@ Ask each question before showing the team's current assumption. The IDs refer to
 |---|---|---|---|---|---|---|
 | 2026-12-22 | Erban Gürcan, team member, in the Adoption Coordinator role | Written exchange with AI assistance. Erban evaluated and approved the answers. | Q4–Q9, CR-01, CR-02 | See the decisions below | CR-01 and CR-02 agreed | Listed below |
 | 2026-12-23 | Erban Gürcan, same role | Written comments on [PR #29](https://github.com/Erbangurcan/OnlinePetAdoption/pull/29) | Q10, Q11 | Confirmed that this section records his role and decisions correctly | CR-03 and CR-04 agreed | None |
+| 2026-12-25 | Erban Gürcan, same role | Written comment on [#49](https://github.com/Erbangurcan/OnlinePetAdoption/issues/49) | Follow-up to Q10 | Confirmed the four points that the team proposed | See the CR-03 follow-up below | None |
 
 Efe had the final decisions by 23:37 and the last three answers by 23:58 (message times). The exact time of the session was not recorded.
 
@@ -61,6 +62,7 @@ Efe had the final decisions by 23:37 and the last three answers by 23:58 (messag
 | Q8, CR-02 | Authorized staff can temporarily close an animal to applications. Existing applications are kept, but cannot be approved until the animal is reopened. |
 | Q9, CR-01 | The same applicant cannot have more than one active application for the same animal. |
 | Q10, CR-03 | If the approved applicant does not come or withdraws, authorized staff can make the animal available again. Previously closed applications stay closed. |
+| CR-03 follow-up | The status is Cancelled. Staff choose one of two reasons, the applicant withdrew or did not come. The applicant sees the reason, but not the staff identity. The same applicant may apply again. |
 | Q11, CR-04 | Applicant IDs are not case-sensitive. A101 and a101 are the same applicant. |
 | Confirmed rules | The catalog shows name, species, description and availability (SR-01). An unavailable animal receives no new applications (SR-02). |
 
@@ -78,17 +80,17 @@ The reviewer must not have written the requirements. Send the named revision and
 | Date | Reviewer role | Revision | Finding | Decision and rationale | Follow-up |
 |---|---|---|---|---|---|
 | 2026-12-23 | Friend of Efe, outside the team, no software background | Requirements.md 0.8 | IR-01 Terms such as HTTP 409, JSON and PR, and the test sections, are hard to follow. | Accepted. The terms are explained in the glossary. The test sections stay technical, because developers use them. | Done in 0.9 |
-| 2026-12-23 | Same | 0.8 | IR-02 It is odd that an ID in different letter case counts as another person. | Accepted. The client role decided that they are the same applicant. | Q11, CR-04 |
+| 2026-12-23 | Same | 0.8 | IR-02 It is odd that an ID in different letter case counts as another person. | Accepted. The client role decided that they are the same applicant. | Done in K-07 (Q11, CR-04) |
 | 2026-12-23 | Same | 0.8 | IR-03 It does not feel safe that anyone with the link can see the application. | Not changed. The client role agreed to this on 22 December. The page shows no applicant ID and no staff identity. Kept as a known limitation. | Q7 |
-| 2026-12-23 | Same | 0.8 | IR-04 Approval places the animal at once and closes the other applications. If the adopter does not come or withdraws, the animal cannot be made available again. | Accepted as a missing case. The document did not mention it. The client role decided that staff can make the animal available again. | Q10, CR-03 |
+| 2026-12-23 | Same | 0.8 | IR-04 Approval places the animal at once and closes the other applications. If the adopter does not come or withdraws, the animal cannot be made available again. | Accepted as a missing case. The document did not mention it. The client role decided that staff can make the animal available again. | Done in K-18 (Q10, CR-03, SR-14) |
 | 2026-12-23 | Same | 0.8 | IR-05 Without notifications, applicants must keep opening the link. | Not changed. Notifications are out of scope. Now stated as an assumption. | Section 2.8 |
 | 2026-12-23 | Same | 0.8 | IR-06 Almost everything is marked Draft, which looks unfinished. | Accepted. Requirements covered by a client decision are now Validated. The others stay Draft, because the client role did not discuss them. | Done in 1.0 |
-| 2026-12-23 | Same | 0.8 | IR-07 The two agreed changes have not been started. | CR-01 is now in review (PR #40). CR-02 is planned as a separate card. | K-07 |
-| 2026-12-23 | Same | 0.8 | IR-08 The document does not say what happens with an unknown application code. | Accepted. | SR-13 in 0.9, test for the receipt page to be added |
+| 2026-12-23 | Same | 0.8 | IR-07 The two agreed changes have not been started. | Accepted. Both were implemented after the review. | Done in K-07 (CR-01) and K-17 (CR-02) |
+| 2026-12-23 | Same | 0.8 | IR-08 The document does not say what happens with an unknown application code. | Accepted. | Done: SR-13 in 0.9, test for the receipt page added in K-20 |
 
 The findings came as a written message in Turkish, forwarded by Efe, and are summarized here. The reviewer read the whole document and found it well organized overall.
 
-Limits of this review: the reviewer has no software background and said that the technical and test sections were unfamiliar. The review therefore covers comprehensibility, completeness and realism from a user's view. It does not confirm verifiability or technical consistency.
+Limits of this review: the reviewer has no software background and said that the technical and test sections were unfamiliar. The review therefore covers comprehensibility, completeness and realism from a user's view. It does not confirm verifiability or technical consistency. The reviewer read version 0.8 and has not reviewed version 1.3, which adds CR-02 and CR-03.
 
 ### 5.1 Reviewer search
 
