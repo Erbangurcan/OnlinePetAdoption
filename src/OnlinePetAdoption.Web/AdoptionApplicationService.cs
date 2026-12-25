@@ -194,9 +194,61 @@ public sealed class AdoptionApplicationService
         }
     }
 
-    // K-18 CR-03: not implemented yet.
-    public AdoptionApplication CancelPlacement(Guid id, Reviewer reviewer, CancellationReason reason) =>
-        throw new NotImplementedException();
+    // K-18 CR-03: staff cancel a placement after a withdrawal or no-show. The
+    // animal is placed only while an application is Approved, so it becomes
+    // available again. Applications closed by the placement stay Closed.
+    public AdoptionApplication CancelPlacement(Guid id, Reviewer reviewer, CancellationReason reason)
+    {
+        RequireStaff(reviewer, "Only authorized staff may cancel a placement.");
+
+        if (!Enum.IsDefined(reason))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(reason), "Choose why the placement is cancelled.");
+        }
+
+        lock (gate)
+        {
+            var index = applications.FindIndex(application => application.Id == id);
+            if (index < 0)
+            {
+                throw new KeyNotFoundException("The application does not exist.");
+            }
+
+            var current = applications[index];
+            if (current.Status != ApplicationStatus.Approved)
+            {
+                throw new InvalidOperationException("Only an approved placement can be cancelled.");
+            }
+
+            var cancelled = current with
+            {
+                Status = ApplicationStatus.Cancelled,
+                History =
+                [
+                    .. current.History,
+                    new ApplicationHistoryEntry(
+                        ApplicationStatus.Cancelled,
+                        DateTimeOffset.UtcNow,
+                        reviewer.Id,
+                        reason == CancellationReason.Withdrew
+                            ? "The applicant withdrew."
+                            : "The applicant did not come.")
+                ]
+            };
+
+            List<AdoptionApplication> snapshot = [.. applications];
+            snapshot[index] = cancelled;
+            if (storagePath is not null)
+            {
+                Save(storagePath, snapshot);
+            }
+
+            applications.Clear();
+            applications.AddRange(snapshot);
+            return cancelled;
+        }
+    }
 
     private static void CloseCompetingApplications(
         List<AdoptionApplication> snapshot,
