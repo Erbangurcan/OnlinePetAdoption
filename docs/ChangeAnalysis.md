@@ -6,7 +6,7 @@
 - Change requests: CR-01 to CR-04 from K-13
   ([PR #29](https://github.com/Erbangurcan/OnlinePetAdoption/pull/29), [ValidationEvidence.md](ValidationEvidence.md)).
 - Status: **CR-01 and CR-04 agreed and implemented in this card. CR-02 (agreed
-  with a change) is implemented in K-17. CR-03 (agreed) is planned in K-18.**
+  with a change) is implemented in K-17. CR-03 (agreed) is implemented in K-18.**
 
 ## 1. Decisions
 
