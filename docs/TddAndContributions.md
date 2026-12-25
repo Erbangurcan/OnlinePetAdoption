@@ -41,9 +41,9 @@ Requirements follow the verification methods in [Requirements.md](Requirements.m
 | Member | Requirements | Implementation | Automated tests and TDD | Reviews given |
 |---|---|---|---|---|
 | Erban | K-01 client and stakeholder analysis (#5), CR-03 follow-up decisions confirmed in the client role (#49), K-12 policy record (#34) | K-02 repository and CI (#1), K-04 (#4), K-06B (#7), K-08 packaging (#17), K-10 (#26), K-14 (#39), K-20 final readiness audit (#61) | Cycles 1 to 3 | #8, #15, #16, #28, #29, #36, #41, #57, #58, #59, #62 |
-| Anıl | K-07 change analysis (#35) | K-05 (#8), K-08B (#28), K-07 CR-01 and CR-04 (#40, #43), K-19 CI reporting (#58), K-23 fault injection (#62) | Cycles 4 to 8, 15 to 17 and 24, K-15 restart test (#37), TDD records (#60) | #1, #4, #5, #7, #17, #21, #26, #39, #42, #44 |
+| Anıl | K-07 change analysis (#35) | K-05 (#8), K-08B (#28), K-07 CR-01 and CR-04 (#40, #43), K-11 independent setup (#30), K-19 CI reporting (#58), K-23 fault injection (#62) | Cycles 4 to 8, 15 to 17 and 24, K-15 restart test (#37), TDD records (#60) | #1, #4, #5, #7, #17, #21, #26, #39, #42, #44 |
 | Efe | K-03 SRS, models and architecture (#15, #36, #42, #44), K-13 validation (#29) | K-06A (#16), DEF-01 fix (#20), K-17 CR-02 (#57) | Cycles 9 to 14 and 19 to 21 | #27, #35, #38, #40, #43, #59, #61, #63 |
-| Ayça | SR-03 rule clarification raised on [#33](https://github.com/Erbangurcan/OnlinePetAdoption/issues/33), adopted in #36. CR-03 analysis and follow-up decisions (#49, #63) | DEF-02 fix (#38), K-18 CR-03 (#63), K-22 defect and process analysis (#59) | K-09 test (#21), cycle 18 (#38), cycles 22 and 23 with four verification tests (#63) | #20, #30, #34, #37, #60 |
+| Ayça | SR-03 rule clarification raised on [#33](https://github.com/Erbangurcan/OnlinePetAdoption/issues/33), adopted in #36. CR-03 analysis and follow-up decisions (#49, #63) | DEF-02 fix (#38), K-18 CR-03 (#63), K-12 Kanban metrics (#27), README WIP limits (#41), K-22 defect and process analysis (#59) | K-09 test (#21), cycle 18 (#38), cycles 22 and 23 with four verification tests (#63) | #20, #30, #34, #37, #60 |
 
 Reviews are taken from the pull request timelines on GitHub.
 
