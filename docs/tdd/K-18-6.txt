@@ -1,0 +1,10 @@
+﻿  Determining projects to restore...
+  All projects are up-to-date for restore.
+  OnlinePetAdoption.Web -> src\OnlinePetAdoption.Web\bin\Debug\net10.0\OnlinePetAdoption.Web.dll
+tests\OnlinePetAdoption.Tests\AnimalClosureServiceTests.cs(136,18): warning xUnit1031: Test methods should not use blocking task operations, as they can cause deadlocks. Use an async test method and await instead. (https://xunit.net/xunit.analyzers/rules/xUnit1031) [tests\OnlinePetAdoption.Tests\OnlinePetAdoption.Tests.csproj]
+tests\OnlinePetAdoption.Tests\PlacementServiceTests.cs(81,18): warning xUnit1031: Test methods should not use blocking task operations, as they can cause deadlocks. Use an async test method and await instead. (https://xunit.net/xunit.analyzers/rules/xUnit1031) [tests\OnlinePetAdoption.Tests\OnlinePetAdoption.Tests.csproj]
+  OnlinePetAdoption.Tests -> tests\OnlinePetAdoption.Tests\bin\Debug\net10.0\OnlinePetAdoption.Tests.dll
+Test run for tests\OnlinePetAdoption.Tests\bin\Debug\net10.0\OnlinePetAdoption.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    86, Skipped:     0, Total:    86, Duration: 3 s - OnlinePetAdoption.Tests.dll (net10.0)

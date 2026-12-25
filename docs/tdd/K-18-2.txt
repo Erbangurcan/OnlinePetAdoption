@@ -1,0 +1,89 @@
+﻿  Determining projects to restore...
+  All projects are up-to-date for restore.
+  OnlinePetAdoption.Web -> src\OnlinePetAdoption.Web\bin\Debug\net10.0\OnlinePetAdoption.Web.dll
+tests\OnlinePetAdoption.Tests\AnimalClosureServiceTests.cs(136,18): warning xUnit1031: Test methods should not use blocking task operations, as they can cause deadlocks. Use an async test method and await instead. (https://xunit.net/xunit.analyzers/rules/xUnit1031) [tests\OnlinePetAdoption.Tests\OnlinePetAdoption.Tests.csproj]
+tests\OnlinePetAdoption.Tests\PlacementServiceTests.cs(81,18): warning xUnit1031: Test methods should not use blocking task operations, as they can cause deadlocks. Use an async test method and await instead. (https://xunit.net/xunit.analyzers/rules/xUnit1031) [tests\OnlinePetAdoption.Tests\OnlinePetAdoption.Tests.csproj]
+  OnlinePetAdoption.Tests -> tests\OnlinePetAdoption.Tests\bin\Debug\net10.0\OnlinePetAdoption.Tests.dll
+Test run for tests\OnlinePetAdoption.Tests\bin\Debug\net10.0\OnlinePetAdoption.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+  Failed OnlinePetAdoption.Tests.PlacementCancellationServiceTests.AfterCancellation_NewApplicationsAndANewPlacementSucceed [205 ms]
+  Error Message:
+   System.NotImplementedException : The method or operation is not implemented.
+  Stack Trace:
+     at OnlinePetAdoption.Web.Adoptions.AdoptionApplicationService.CancelPlacement(Guid id, Reviewer reviewer, CancellationReason reason) in src\OnlinePetAdoption.Web\AdoptionApplicationService.cs:line 199
+   at OnlinePetAdoption.Tests.PlacementCancellationServiceTests.AfterCancellation_NewApplicationsAndANewPlacementSucceed() in tests\OnlinePetAdoption.Tests\PlacementCancellationServiceTests.cs:line 61
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Failed OnlinePetAdoption.Tests.PlacementCancellationServiceTests.Cancel_ByNonStaff_IsRefusedBeforeTheCaseIsReadAndChangesNothing [2 ms]
+  Error Message:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(System.UnauthorizedAccessException)
+Actual:   typeof(System.NotImplementedException)
+---- System.NotImplementedException : The method or operation is not implemented.
+  Stack Trace:
+     at OnlinePetAdoption.Tests.PlacementCancellationServiceTests.Cancel_ByNonStaff_IsRefusedBeforeTheCaseIsReadAndChangesNothing() in tests\OnlinePetAdoption.Tests\PlacementCancellationServiceTests.cs:line 81
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+   at OnlinePetAdoption.Web.Adoptions.AdoptionApplicationService.CancelPlacement(Guid id, Reviewer reviewer, CancellationReason reason) in src\OnlinePetAdoption.Web\AdoptionApplicationService.cs:line 199
+   at OnlinePetAdoption.Tests.PlacementCancellationServiceTests.<>c__DisplayClass8_0.<Cancel_ByNonStaff_IsRefusedBeforeTheCaseIsReadAndChangesNothing>b__0() in tests\OnlinePetAdoption.Tests\PlacementCancellationServiceTests.cs:line 82
+  Failed OnlinePetAdoption.Tests.PlacementCancellationServiceTests.Cancel_ForAnApplicationThatIsNotAnActivePlacement_IsRefusedAndChangesNothing [< 1 ms]
+  Error Message:
+   System.NotImplementedException : The method or operation is not implemented.
+  Stack Trace:
+     at OnlinePetAdoption.Web.Adoptions.AdoptionApplicationService.CancelPlacement(Guid id, Reviewer reviewer, CancellationReason reason) in src\OnlinePetAdoption.Web\AdoptionApplicationService.cs:line 199
+   at OnlinePetAdoption.Tests.PlacementCancellationServiceTests.Cancel_ForAnApplicationThatIsNotAnActivePlacement_IsRefusedAndChangesNothing() in tests\OnlinePetAdoption.Tests\PlacementCancellationServiceTests.cs:line 98
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Failed OnlinePetAdoption.Tests.PlacementCancellationServiceTests.Cancel_WithoutAValidReason_IsRefusedAndChangesNothing [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(System.ArgumentOutOfRangeException)
+Actual:   typeof(System.NotImplementedException)
+---- System.NotImplementedException : The method or operation is not implemented.
+  Stack Trace:
+     at OnlinePetAdoption.Tests.PlacementCancellationServiceTests.Cancel_WithoutAValidReason_IsRefusedAndChangesNothing() in tests\OnlinePetAdoption.Tests\PlacementCancellationServiceTests.cs:line 124
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+   at OnlinePetAdoption.Web.Adoptions.AdoptionApplicationService.CancelPlacement(Guid id, Reviewer reviewer, CancellationReason reason) in src\OnlinePetAdoption.Web\AdoptionApplicationService.cs:line 199
+   at OnlinePetAdoption.Tests.PlacementCancellationServiceTests.<>c__DisplayClass11_0.<Cancel_WithoutAValidReason_IsRefusedAndChangesNothing>b__0() in tests\OnlinePetAdoption.Tests\PlacementCancellationServiceTests.cs:line 125
+  Failed OnlinePetAdoption.Tests.PlacementCancellationServiceTests.Cancel_ForAnUnknownApplication_IsRefused [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(System.Collections.Generic.KeyNotFoundException)
+Actual:   typeof(System.NotImplementedException)
+---- System.NotImplementedException : The method or operation is not implemented.
+  Stack Trace:
+     at OnlinePetAdoption.Tests.PlacementCancellationServiceTests.Cancel_ForAnUnknownApplication_IsRefused() in tests\OnlinePetAdoption.Tests\PlacementCancellationServiceTests.cs:line 114
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+   at OnlinePetAdoption.Web.Adoptions.AdoptionApplicationService.CancelPlacement(Guid id, Reviewer reviewer, CancellationReason reason) in src\OnlinePetAdoption.Web\AdoptionApplicationService.cs:line 199
+   at OnlinePetAdoption.Tests.PlacementCancellationServiceTests.<Cancel_ForAnUnknownApplication_IsRefused>b__10_0() in tests\OnlinePetAdoption.Tests\PlacementCancellationServiceTests.cs:line 115
+  Failed OnlinePetAdoption.Tests.PlacementCancellationServiceTests.Cancel_AddsOneHistoryEntryWithReviewerAndReason(reason: Withdrew, text: "The applicant withdrew.") [< 1 ms]
+  Error Message:
+   System.NotImplementedException : The method or operation is not implemented.
+  Stack Trace:
+     at OnlinePetAdoption.Web.Adoptions.AdoptionApplicationService.CancelPlacement(Guid id, Reviewer reviewer, CancellationReason reason) in src\OnlinePetAdoption.Web\AdoptionApplicationService.cs:line 199
+   at OnlinePetAdoption.Tests.PlacementCancellationServiceTests.Cancel_AddsOneHistoryEntryWithReviewerAndReason(CancellationReason reason, String text) in tests\OnlinePetAdoption.Tests\PlacementCancellationServiceTests.cs:line 42
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Failed OnlinePetAdoption.Tests.PlacementCancellationServiceTests.Cancel_AddsOneHistoryEntryWithReviewerAndReason(reason: DidNotCome, text: "The applicant did not come.") [< 1 ms]
+  Error Message:
+   System.NotImplementedException : The method or operation is not implemented.
+  Stack Trace:
+     at OnlinePetAdoption.Web.Adoptions.AdoptionApplicationService.CancelPlacement(Guid id, Reviewer reviewer, CancellationReason reason) in src\OnlinePetAdoption.Web\AdoptionApplicationService.cs:line 199
+   at OnlinePetAdoption.Tests.PlacementCancellationServiceTests.Cancel_AddsOneHistoryEntryWithReviewerAndReason(CancellationReason reason, String text) in tests\OnlinePetAdoption.Tests\PlacementCancellationServiceTests.cs:line 42
+   at InvokeStub_PlacementCancellationServiceTests.Cancel_AddsOneHistoryEntryWithReviewerAndReason(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed OnlinePetAdoption.Tests.PlacementCancellationServiceTests.Cancel_ByStaff_MakesTheAnimalAvailableAndKeepsClosedApplicationsClosed [< 1 ms]
+  Error Message:
+   System.NotImplementedException : The method or operation is not implemented.
+  Stack Trace:
+     at OnlinePetAdoption.Web.Adoptions.AdoptionApplicationService.CancelPlacement(Guid id, Reviewer reviewer, CancellationReason reason) in src\OnlinePetAdoption.Web\AdoptionApplicationService.cs:line 199
+   at OnlinePetAdoption.Tests.PlacementCancellationServiceTests.Cancel_ByStaff_MakesTheAnimalAvailableAndKeepsClosedApplicationsClosed() in tests\OnlinePetAdoption.Tests\PlacementCancellationServiceTests.cs:line 26
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Failed!  - Failed:     8, Passed:    70, Skipped:     0, Total:    78, Duration: 3 s - OnlinePetAdoption.Tests.dll (net10.0)
