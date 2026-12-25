@@ -185,6 +185,7 @@ before integration into the main branch.
 - [Project Kickoff and Working Agreement](docs/OnlinePetAdoption_Kickoff.md)
 - [Independent Setup Record](docs/IndependentSetup.md)
 - [CI Test Reporting and Failure Analysis](docs/PipelineReport.md)
+- [Controlled Fault Injection](docs/FaultInjection.md)
 
 ## 12. Project Scope
 

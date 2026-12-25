@@ -1,0 +1,59 @@
+K-23 CONTROLLED FAULT INJECTION, not a real defect. Run with docs/evidence/K23-fault.patch applied
+Revision aa707cf, isolated worktree, 25 December 2026 (Windows, .NET SDK 10.0.405)
+$ dotnet test tests/OnlinePetAdoption.Tests/OnlinePetAdoption.Tests.csproj --configuration Release --filter "FullyQualifiedName~StaffReviewServiceTests"
+
+  OnlinePetAdoption.Web -> src\OnlinePetAdoption.Web\bin\Release\net10.0\OnlinePetAdoption.Web.dll
+  OnlinePetAdoption.Tests -> tests\OnlinePetAdoption.Tests\bin\Release\net10.0\OnlinePetAdoption.Tests.dll
+Test run for tests\OnlinePetAdoption.Tests\bin\Release\net10.0\OnlinePetAdoption.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+  Failed OnlinePetAdoption.Tests.StaffReviewServiceTests.Approve_ForUnknownApplication_ChecksAuthorityBeforeExistence [9 ms]
+  Error Message:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(System.UnauthorizedAccessException)
+Actual:   typeof(System.Collections.Generic.KeyNotFoundException)
+---- System.Collections.Generic.KeyNotFoundException : The application does not exist.
+  Stack Trace:
+     at OnlinePetAdoption.Tests.StaffReviewServiceTests.Approve_ForUnknownApplication_ChecksAuthorityBeforeExistence() in tests\OnlinePetAdoption.Tests\StaffReviewServiceTests.cs:line 100
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+   at OnlinePetAdoption.Web.Adoptions.AdoptionApplicationService.Decide(Guid id, Reviewer reviewer, ApplicationStatus decision) in src\OnlinePetAdoption.Web\AdoptionApplicationService.cs:line 140
+   at OnlinePetAdoption.Web.Adoptions.AdoptionApplicationService.Approve(Guid id, Reviewer reviewer) in src\OnlinePetAdoption.Web\AdoptionApplicationService.cs:line 123
+   at OnlinePetAdoption.Tests.StaffReviewServiceTests.<Approve_ForUnknownApplication_ChecksAuthorityBeforeExistence>b__10_0() in tests\OnlinePetAdoption.Tests\StaffReviewServiceTests.cs:line 100
+  Failed OnlinePetAdoption.Tests.StaffReviewServiceTests.Approve_ByNonStaff_IsRefusedAndLeavesApplicationSubmitted [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.UnauthorizedAccessException)
+  Stack Trace:
+     at OnlinePetAdoption.Tests.StaffReviewServiceTests.Approve_ByNonStaff_IsRefusedAndLeavesApplicationSubmitted() in tests\OnlinePetAdoption.Tests\StaffReviewServiceTests.cs:line 19
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Failed OnlinePetAdoption.Tests.StaffReviewServiceTests.Decision_ByStaff_AddsOneHistoryEntryWithTheReviewer(decision: Approved) [1 ms]
+  Error Message:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(System.UnauthorizedAccessException)
+Actual:   typeof(System.InvalidOperationException)
+---- System.InvalidOperationException : Only a submitted application can be reviewed.
+  Stack Trace:
+     at OnlinePetAdoption.Tests.StaffReviewServiceTests.Decision_ByStaff_AddsOneHistoryEntryWithTheReviewer(ApplicationStatus decision) in tests\OnlinePetAdoption.Tests\StaffReviewServiceTests.cs:line 77
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+----- Inner Stack Trace -----
+   at OnlinePetAdoption.Web.Adoptions.AdoptionApplicationService.Decide(Guid id, Reviewer reviewer, ApplicationStatus decision) in src\OnlinePetAdoption.Web\AdoptionApplicationService.cs:line 145
+   at OnlinePetAdoption.Web.Adoptions.AdoptionApplicationService.Approve(Guid id, Reviewer reviewer) in src\OnlinePetAdoption.Web\AdoptionApplicationService.cs:line 123
+   at OnlinePetAdoption.Tests.StaffReviewServiceTests.<>c__DisplayClass8_0.<Decision_ByStaff_AddsOneHistoryEntryWithTheReviewer>b__1() in tests\OnlinePetAdoption.Tests\StaffReviewServiceTests.cs:line 77
+  Failed OnlinePetAdoption.Tests.StaffReviewServiceTests.Decision_ByStaff_AddsOneHistoryEntryWithTheReviewer(decision: Rejected) [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(System.UnauthorizedAccessException)
+Actual:   typeof(System.InvalidOperationException)
+---- System.InvalidOperationException : Only a submitted application can be reviewed.
+  Stack Trace:
+     at OnlinePetAdoption.Tests.StaffReviewServiceTests.Decision_ByStaff_AddsOneHistoryEntryWithTheReviewer(ApplicationStatus decision) in tests\OnlinePetAdoption.Tests\StaffReviewServiceTests.cs:line 77
+   at InvokeStub_StaffReviewServiceTests.Decision_ByStaff_AddsOneHistoryEntryWithTheReviewer(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+----- Inner Stack Trace -----
+   at OnlinePetAdoption.Web.Adoptions.AdoptionApplicationService.Decide(Guid id, Reviewer reviewer, ApplicationStatus decision) in src\OnlinePetAdoption.Web\AdoptionApplicationService.cs:line 145
+   at OnlinePetAdoption.Web.Adoptions.AdoptionApplicationService.Approve(Guid id, Reviewer reviewer) in src\OnlinePetAdoption.Web\AdoptionApplicationService.cs:line 123
+   at OnlinePetAdoption.Tests.StaffReviewServiceTests.<>c__DisplayClass8_0.<Decision_ByStaff_AddsOneHistoryEntryWithTheReviewer>b__1() in tests\OnlinePetAdoption.Tests\StaffReviewServiceTests.cs:line 77
+Failed!  - Failed:     4, Passed:     4, Skipped:     0, Total:     8, Duration: 55 ms - OnlinePetAdoption.Tests.dll (net10.0)
