@@ -17,7 +17,7 @@
         <dl class="receipt-details">
             <dt>Status</dt>
             <dd>
-                <span class="status @(Model.Application.Status is ApplicationStatus.Rejected or ApplicationStatus.Closed ? "status-closed" : "status-available")">
+                <span class="status @(Model.Application.Status is ApplicationStatus.Rejected or ApplicationStatus.Closed or ApplicationStatus.Cancelled ? "status-closed" : "status-available")">
                     @Model.Application.Status
                 </span>
             </dd>

@@ -14,6 +14,12 @@ public sealed class IndexModel(AdoptionApplicationService service) : PageModel
 
     public IActionResult OnPostReject(Guid id) => Decide(() => service.Reject(id, CurrentReviewer));
 
+    // CR-03: cancel a placement after a withdrawal or no-show. A reason is required.
+    public IActionResult OnPostCancelPlacement(Guid id, string? reason) =>
+        Enum.TryParse<CancellationReason>(reason, out var parsed) && Enum.IsDefined(parsed)
+            ? Decide(() => service.CancelPlacement(id, CurrentReviewer, parsed))
+            : BadRequest();
+
     // CR-02: temporarily close an animal to applications, or reopen it.
     public IActionResult OnPostCloseAnimal(int animalId)
     {
