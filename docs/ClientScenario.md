@@ -1,6 +1,6 @@
 # K-01 | Client interview and walkthrough guide
 
-**Status — prepared for discussion.** The answers are AI-assisted working assumptions and course constraints. No interview has been recorded. Ask each question first, then compare the participant's answer with the proposed behavior.
+**Status — prepared for discussion.** The answers are AI-assisted working assumptions and course constraints. This guide was written before the client session. The recorded answers are in [ValidationEvidence.md](ValidationEvidence.md), section 4. Walkthroughs A to E were updated on 25 December 2026 (K-21) to match the implemented rules. Ask each question first, then compare the participant's answer with the proposed behavior.
 
 ## Seven questions for the Adoption Coordinator
 
@@ -36,21 +36,44 @@
 
 ## Walkthrough C — competing staff decisions
 
-**Start.** In a proposed future test fixture, Hazel, rabbit #3, is available. Two Submitted applications A and B exist. Two authorized reviewers have the cases open.
+**Start.** Hazel, rabbit #3, is available. Two Submitted applications A and B exist. Two authorized reviewers have the cases open.
 
 1. Try to approve A using an applicant account. Confirm that both cases remain Submitted.
 2. Have the reviewers approve A and B at the same time.
 3. Reload the cases and placement record. Repeat the losing request.
-4. In a separate fresh fixture, reject A while B is pending.
+4. In a separate run with fresh data, reject A while B is pending.
 
-**Proposed outcome.** One approval succeeds, Hazel becomes Adopted and the other case closes with a recorded reason. The retry cannot create another placement. In the separate rejection case, B remains Submitted and Hazel stays Available. Ask whether the applicant-facing explanations are clear.
+**Expected outcome.** One approval succeeds, Hazel becomes Adopted and the other case closes with a recorded reason. The retry cannot create another placement. In the separate rejection case, B remains Submitted and Hazel stays Available. Ask whether the applicant-facing explanations are clear.
+
+## Walkthrough D — temporary closure
+
+**Start.** Milo, dog #1, is available and has two Submitted applications, A and B. A staff member is signed in.
+
+1. Close Milo to applications on the staff page.
+2. Open the catalog and try to submit a third application for Milo.
+3. Look for the approval of A on the staff page. Restart the application and reload the page.
+4. Reopen Milo and approve A.
+
+**Expected outcome.** The catalog shows "Temporarily closed" and no application link. The third application returns HTTP 409 and is not stored. A and B stay Submitted, and the staff page offers no approval until Milo is reopened, also after the restart. A direct approval request is refused. After step 4, A is Approved and B is Closed. Requirements: UR-07, SR-15.
+
+## Walkthrough E — cancelled placement
+
+**Start.** Milo is Adopted. Application A is Approved and B is Closed.
+
+1. Cancel the placement of A with the reason "The applicant did not come".
+2. Open the receipts of A and B.
+3. Cancel the placement of A again.
+4. Submit a new application for Milo and approve it.
+
+**Expected outcome.** A is Cancelled and its receipt shows the reason, but not the staff ID. B stays Closed. The catalog shows Milo as Available. The repeated cancellation returns HTTP 409 and changes nothing. The new application is placed. Requirements: UR-05, SR-11, SR-14.
 
 ## Session log
 
-Pending direct interaction. Add one entry per actual exchange, including a written exchange if used.
+The actual exchanges are recorded in [ValidationEvidence.md](ValidationEvidence.md), section 4.
 
 | Date and channel | Participants and roles | Question or scenario | Actual finding or unresolved issue | Decision and affected ID | Owner and follow-up |
 | --- | --- | --- | --- | --- | --- |
-| Pending | Unconfirmed | Q1–Q7 | No feedback recorded | Open | K-01 coordinator |
+| 22 and 23 December 2026, written | Erban Gürcan in the simulated Adoption Coordinator role | Q4–Q11 | See ValidationEvidence.md | See ValidationEvidence.md | Efe (K-13) |
+| Pending | Unconfirmed | Q1–Q3 | No separate answer recorded | The rules for the catalog and unavailable animals were confirmed (SR-01, SR-02) | K-25 |
 
 If feedback is unavailable, record the actual contact attempt and the assumption still in use. Record independent review findings in the [review log](RequirementsDecisions.md#independent-review).
