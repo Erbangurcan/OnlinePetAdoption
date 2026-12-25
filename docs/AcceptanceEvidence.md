@@ -2,12 +2,12 @@
 
 - Card: [K-25, issue #53](https://github.com/Erbangurcan/OnlinePetAdoption/issues/53). Owner: Efe Şamil Sarıgül
 - Criteria: walkthroughs A to E in [ClientScenario.md](ClientScenario.md) and the acceptance tests in [Requirements.md](Requirements.md), section 11
-- Status: **In progress.** The acceptance scenarios passed. Feedback on a video of the site is recorded. The hands-on session and the acceptance decision are still open.
+- Status: **In progress.** The acceptance scenarios passed. Feedback on a demonstration of the site is recorded. The hands-on session and the acceptance decision are still open.
 
 | Part | Status |
 |---|---|
 | 1. Acceptance scenarios | Done, 25 of 25 steps passed |
-| 2.1 Feedback on a video | Done, 25 December 2026 |
+| 2.1 Feedback on a demonstration | Done, 25 December 2026 |
 | 2.2 Hands-on session | Pending, nobody has used the site in a session yet |
 | 3. Findings | 10 recorded, decisions are proposals |
 | 4. Acceptance decision | Pending |
@@ -81,13 +81,13 @@ Requirements: SR-12, SR-14, T9
 
 ## 2. Participant feedback
 
-### 2.1 Feedback on a video
+### 2.1 Feedback on a demonstration
 
 | Item | Record |
 |---|---|
 | Date | 25 December 2026 |
 | Participant | Friend of Efe |
-| Format | Watched a 3-minute screen recording of the site, then sent a written comment in Turkish through Efe |
+| Format | Watched a recorded 3-minute demonstration of the site, then sent a written comment in Turkish through Efe |
 | Shown | `main` at `aceaf98` with synthetic data and Turkish captions: catalog, application, duplicate, staff sign-in, approval, cancellation, temporary closure, rejection, restart and sign-out |
 | Result | Findings AF-01 to AF-10 in section 3 |
 
