@@ -76,9 +76,10 @@ The fault was not pushed, so the CI step above is based on the pipeline's existi
 
 ## 6. How to repeat
 
-From a clean checkout of `aa707cf`:
+The patch file is not part of `aa707cf`, because it was added by this report. Check out [`c169d49`](https://github.com/Erbangurcan/OnlinePetAdoption/commit/c169d49076054f694fe497dd4d981bf9db6218ee) instead: it is `aa707cf` plus this report's documentation files, with identical code (`git diff --stat aa707cf c169d49 -- src tests` prints nothing).
 
 ```text
+git switch --detach c169d49
 dotnet test tests/OnlinePetAdoption.Tests/OnlinePetAdoption.Tests.csproj --configuration Release
 git apply docs/evidence/K23-fault.patch
 dotnet test tests/OnlinePetAdoption.Tests/OnlinePetAdoption.Tests.csproj --configuration Release
