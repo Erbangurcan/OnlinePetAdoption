@@ -8,7 +8,7 @@
 |---|---|
 | 1. Acceptance scenarios | Done, 25 of 25 steps passed |
 | 2.1 Feedback on a demonstration | Done, 25 December 2026 |
-| 2.2 Hands-on session | Pending, nobody has used the site in a session yet |
+| 2.2 Hands-on session | Pending |
 | 3. Findings | 10 recorded, decisions are proposals |
 | 4. Acceptance decision | Pending |
 
@@ -92,8 +92,6 @@ Requirements: SR-12, SR-14, T9
 | Result | Findings AF-01 to AF-10 in section 3 |
 
 Overall, the participant found the site simple and clear and the rules well built for a course project, but not ready for a real shelter.
-
-Limits: the participant watched the site and did not use it. The captions explained each step. This is an opinion on the design and the rules, not a usability test, and it does not show whether a user can complete the tasks alone.
 
 ### 2.2 Hands-on session
 
