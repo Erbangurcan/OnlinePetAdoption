@@ -1,0 +1,9 @@
+K-23 Baseline run
+Revision aa707cf, isolated worktree, 25 December 2026 (Windows, .NET SDK 10.0.405)
+$ dotnet test tests/OnlinePetAdoption.Tests/OnlinePetAdoption.Tests.csproj --configuration Release --filter "FullyQualifiedName~StaffReviewServiceTests"
+
+  OnlinePetAdoption.Web -> src\OnlinePetAdoption.Web\bin\Release\net10.0\OnlinePetAdoption.Web.dll
+  OnlinePetAdoption.Tests -> tests\OnlinePetAdoption.Tests\bin\Release\net10.0\OnlinePetAdoption.Tests.dll
+Test run for tests\OnlinePetAdoption.Tests\bin\Release\net10.0\OnlinePetAdoption.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+Passed!  - Failed:     0, Passed:     8, Skipped:     0, Total:     8, Duration: 35 ms - OnlinePetAdoption.Tests.dll (net10.0)

@@ -1,0 +1,11 @@
+--- a/src/OnlinePetAdoption.Web/AdoptionApplicationService.cs
++++ b/src/OnlinePetAdoption.Web/AdoptionApplicationService.cs
+@@ -127,7 +127,7 @@ public sealed class AdoptionApplicationService
+ 
+     private AdoptionApplication Decide(Guid id, Reviewer reviewer, ApplicationStatus decision)
+     {
+-        if (!reviewer.IsStaff)
++        if (!reviewer.IsStaff && decision == ApplicationStatus.Rejected)
+         {
+             throw new UnauthorizedAccessException("Only authorized staff may review applications.");
+         }
