@@ -62,7 +62,7 @@
         <article class="animal-card">
             <div class="animal-meta">
                 <span>@application.ApplicantId</span>
-                <span class="status @(application.Status is ApplicationStatus.Rejected or ApplicationStatus.Closed ? "status-closed" : "status-available")">@application.Status</span>
+                <span class="status @(application.Status is ApplicationStatus.Rejected or ApplicationStatus.Closed or ApplicationStatus.Cancelled ? "status-closed" : "status-available")">@application.Status</span>
             </div>
             <h2>@animalName</h2>
             <p>Reference <code>@application.Id</code></p>
@@ -93,6 +93,18 @@
                     }
                     <button type="submit" class="button button-secondary" asp-page-handler="Reject" asp-route-id="@application.Id"
                             aria-label="Reject @application.ApplicantId for @animalName">Reject</button>
+                </form>
+            }
+            @if (application.Status == ApplicationStatus.Approved)
+            {
+                <form method="post" class="decision-form">
+                    <label for="reason-@application.Id">Reason</label>
+                    <select id="reason-@application.Id" name="reason">
+                        <option value="@CancellationReason.Withdrew">The applicant withdrew</option>
+                        <option value="@CancellationReason.DidNotCome">The applicant did not come</option>
+                    </select>
+                    <button type="submit" class="button button-secondary" asp-page-handler="CancelPlacement" asp-route-id="@application.Id"
+                            aria-label="Cancel placement of @application.ApplicantId for @animalName">Cancel placement</button>
                 </form>
             }
         </article>

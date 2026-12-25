@@ -10,7 +10,15 @@ public enum ApplicationStatus
     Submitted,
     Approved,
     Rejected,
-    Closed
+    Closed,
+    Cancelled
+}
+
+// K-18 CR-03: why staff cancel a placement (team assumption on #49).
+public enum CancellationReason
+{
+    Withdrew,
+    DidNotCome
 }
 
 public sealed record Reviewer(string Id, bool IsStaff);
@@ -133,11 +141,7 @@ public sealed class AdoptionApplicationService
 
         lock (gate)
         {
-            var index = applications.FindIndex(application => application.Id == id);
-            if (index < 0)
-            {
-                throw new KeyNotFoundException("The application does not exist.");
-            }
+            var index = IndexOfExisting(id);
 
             if (applications[index].Status != ApplicationStatus.Submitted)
             {
@@ -175,15 +179,76 @@ public sealed class AdoptionApplicationService
                 CloseCompetingApplications(snapshot, decided, decidedAt, reviewer.Id);
             }
 
-            if (storagePath is not null)
-            {
-                Save(storagePath, snapshot);
-            }
-
-            applications.Clear();
-            applications.AddRange(snapshot);
+            Commit(snapshot);
             return decided;
         }
+    }
+
+    // K-18 CR-03: staff cancel a placement after a withdrawal or no-show. The
+    // animal is placed only while an application is Approved, so it becomes
+    // available again. Applications closed by the placement stay Closed.
+    public AdoptionApplication CancelPlacement(Guid id, Reviewer reviewer, CancellationReason reason)
+    {
+        RequireStaff(reviewer, "Only authorized staff may cancel a placement.");
+
+        if (!Enum.IsDefined(reason))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(reason), "Choose why the placement is cancelled.");
+        }
+
+        lock (gate)
+        {
+            var index = IndexOfExisting(id);
+
+            var current = applications[index];
+            if (current.Status != ApplicationStatus.Approved)
+            {
+                throw new InvalidOperationException("Only an approved placement can be cancelled.");
+            }
+
+            var cancelled = current with
+            {
+                Status = ApplicationStatus.Cancelled,
+                History =
+                [
+                    .. current.History,
+                    new ApplicationHistoryEntry(
+                        ApplicationStatus.Cancelled,
+                        DateTimeOffset.UtcNow,
+                        reviewer.Id,
+                        reason == CancellationReason.Withdrew
+                            ? "The applicant withdrew."
+                            : "The applicant did not come.")
+                ]
+            };
+
+            List<AdoptionApplication> snapshot = [.. applications];
+            snapshot[index] = cancelled;
+            Commit(snapshot);
+            return cancelled;
+        }
+    }
+
+    // Call inside the lock.
+    private int IndexOfExisting(Guid id)
+    {
+        var index = applications.FindIndex(application => application.Id == id);
+        return index >= 0
+            ? index
+            : throw new KeyNotFoundException("The application does not exist.");
+    }
+
+    // Call inside the lock. Saves first, so memory never runs ahead of the file.
+    private void Commit(List<AdoptionApplication> snapshot)
+    {
+        if (storagePath is not null)
+        {
+            Save(storagePath, snapshot);
+        }
+
+        applications.Clear();
+        applications.AddRange(snapshot);
     }
 
     private static void CloseCompetingApplications(
