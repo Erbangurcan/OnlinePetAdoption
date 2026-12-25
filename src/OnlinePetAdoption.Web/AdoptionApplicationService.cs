@@ -141,11 +141,7 @@ public sealed class AdoptionApplicationService
 
         lock (gate)
         {
-            var index = applications.FindIndex(application => application.Id == id);
-            if (index < 0)
-            {
-                throw new KeyNotFoundException("The application does not exist.");
-            }
+            var index = IndexOfExisting(id);
 
             if (applications[index].Status != ApplicationStatus.Submitted)
             {
@@ -183,13 +179,7 @@ public sealed class AdoptionApplicationService
                 CloseCompetingApplications(snapshot, decided, decidedAt, reviewer.Id);
             }
 
-            if (storagePath is not null)
-            {
-                Save(storagePath, snapshot);
-            }
-
-            applications.Clear();
-            applications.AddRange(snapshot);
+            Commit(snapshot);
             return decided;
         }
     }
@@ -209,11 +199,7 @@ public sealed class AdoptionApplicationService
 
         lock (gate)
         {
-            var index = applications.FindIndex(application => application.Id == id);
-            if (index < 0)
-            {
-                throw new KeyNotFoundException("The application does not exist.");
-            }
+            var index = IndexOfExisting(id);
 
             var current = applications[index];
             if (current.Status != ApplicationStatus.Approved)
@@ -239,15 +225,30 @@ public sealed class AdoptionApplicationService
 
             List<AdoptionApplication> snapshot = [.. applications];
             snapshot[index] = cancelled;
-            if (storagePath is not null)
-            {
-                Save(storagePath, snapshot);
-            }
-
-            applications.Clear();
-            applications.AddRange(snapshot);
+            Commit(snapshot);
             return cancelled;
         }
+    }
+
+    // Call inside the lock.
+    private int IndexOfExisting(Guid id)
+    {
+        var index = applications.FindIndex(application => application.Id == id);
+        return index >= 0
+            ? index
+            : throw new KeyNotFoundException("The application does not exist.");
+    }
+
+    // Call inside the lock. Saves first, so memory never runs ahead of the file.
+    private void Commit(List<AdoptionApplication> snapshot)
+    {
+        if (storagePath is not null)
+        {
+            Save(storagePath, snapshot);
+        }
+
+        applications.Clear();
+        applications.AddRange(snapshot);
     }
 
     private static void CloseCompetingApplications(
