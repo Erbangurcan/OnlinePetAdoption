@@ -133,10 +133,10 @@ Analysed by Ayça for [K-18](https://github.com/Erbangurcan/OnlinePetAdoption/is
 | Item | Proposal | Status |
 |---|---|---|
 | Where the change is stored | A new application status after Approved, with a history entry (status, time, reviewer, reason). No separate store: the placement is the Approved application, so cancelling it is a status change. | Design decision (K-18) |
-| Status name | `Cancelled` | Team assumption, agreed by Efe on #49 |
-| Reason | Staff must choose one of two reasons: "The applicant withdrew." or "The applicant did not come." No free text, because Q10 names exactly these two cases. | Team assumption, agreed by Efe on #49 |
-| What the applicant sees | Status Cancelled and the chosen reason, no staff ID (SR-12) | Team assumption, agreed by Efe on #49 |
-| Same applicant applies again | Allowed. CR-01 (BR-05) blocks only a second Submitted application, so neither the cancelled applicant nor the applicants whose applications were closed are refused. | Team assumption, agreed by Efe on #49 |
+| Status name | `Cancelled` | Confirmed in the client role on 25 December (#49) |
+| Reason | Staff must choose one of two reasons: "The applicant withdrew." or "The applicant did not come." No free text, because Q10 names exactly these two cases. | Confirmed in the client role on 25 December (#49) |
+| What the applicant sees | Status Cancelled and the chosen reason, no staff ID (SR-12) | Confirmed in the client role on 25 December (#49) |
+| Same applicant applies again | Allowed. CR-01 (BR-05) blocks only a second Submitted application, so neither the cancelled applicant nor the applicants whose applications were closed are refused. | Confirmed in the client role on 25 December (#49) |
 | Who can cancel | Staff only, checked before the application is read (SR-07) | Follows SR-07 |
 | Refused cases | Not staff; application not Approved (Submitted, Rejected, Closed, Cancelled); unknown application (404). Nothing changes. | Follows SR-07, SR-08, SR-13 |
 | Closed applications | Stay Closed with their original reason | Decided (Q10) |
@@ -158,7 +158,7 @@ Analysed by Ayça for [K-18](https://github.com/Erbangurcan/OnlinePetAdoption/is
 | Assumptions (Requirements 2.8) | Remove "A placement cannot be undone in the system until CR-03 is implemented". |
 | New acceptance test T9 | Cancel a placement, then a new application and a new placement succeed; the closed applications stay Closed; repeated or unauthorized cancellation changes nothing; also after a restart. |
 
-**Decisions.** The four open points were asked on [#49](https://github.com/Erbangurcan/OnlinePetAdoption/issues/49) on 24 December. Efe agreed with all four the same day and asked that they are recorded as team assumptions, because the client did not decide them in Q10. He will add the final requirement wording in K-21. Erban, who answered Q10 in the client role, was asked to confirm. The requirement changes above are proposals for K-21.
+**Decisions.** The four open points were asked on [#49](https://github.com/Erbangurcan/OnlinePetAdoption/issues/49) on 24 December. Efe agreed with all four the same day. Erban confirmed them in the client role (simulated adoption coordinator) on 25 December, so they are recorded as confirmed follow-up decisions to Q10. Efe adds the final requirement wording in K-21. The requirement changes above are proposals for K-21.
 
 ### CR-04 Letter case in applicant IDs
 
