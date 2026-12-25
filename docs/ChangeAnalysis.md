@@ -112,7 +112,7 @@ Impact:
 | Date recorded here | 23 December 2026 |
 | Old rule | Approval is final. An adopted animal cannot become available again. |
 | Revised rule | If the approved applicant does not come or withdraws, authorized staff can make the animal available again. Applications closed by the placement stay closed. |
-| Decision | **Agreed on 23 December 2026** (Q10). Not implemented. Needs a separate card. |
+| Decision | **Agreed on 23 December 2026** (Q10). Implemented in K-18. |
 | Affected rules | SR-09, SR-10, SR-11, UR-05, state model |
 
 First impact view: Adopted is derived from the Approved application, so that
@@ -187,6 +187,8 @@ refused, nothing new is stored, and this still holds after a restart.
 
 CR-01 first, then CR-04: both are small and change no data format. CR-02 and
 CR-03 are separate cards.
+
+CR-02 was implemented in K-17 ([PR #57](https://github.com/Erbangurcan/OnlinePetAdoption/pull/57)) and CR-03 in K-18 ([PR #63](https://github.com/Erbangurcan/OnlinePetAdoption/pull/63), TDD record in [tdd/K-18.md](tdd/K-18.md)).
 
 | Step | CR-01 |
 |---|---|
