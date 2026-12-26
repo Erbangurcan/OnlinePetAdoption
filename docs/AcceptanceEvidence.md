@@ -2,15 +2,15 @@
 
 - Card: [K-25, issue #53](https://github.com/Erbangurcan/OnlinePetAdoption/issues/53). Owner: Efe Şamil Sarıgül
 - Criteria: walkthroughs A to E in [ClientScenario.md](ClientScenario.md) and the acceptance tests in [Requirements.md](Requirements.md), section 11
-- Status: **In progress.** The acceptance scenarios passed. Feedback on a demonstration of the site is recorded. The hands-on session took place on 26 December 2026. The decisions on its findings and the acceptance decision are still open.
+- Status: **Conditionally accepted** by the simulated client role on 26 December 2026. Both conditions, AF-11 and AF-15, are implemented and checked.
 
 | Part | Status |
 |---|---|
 | 1. Acceptance scenarios | Done, 25 of 25 steps passed |
 | 2.1 Feedback on a demonstration | Done, 25 December 2026 |
 | 2.2 Hands-on session | Done, 26 December 2026, 5 of 6 tasks completed |
-| 3. Findings | AF-01 to AF-10 decided by the client role. AF-11 to AF-15 are proposals |
-| 4. Acceptance decision | Pending |
+| 3. Findings | Done, 15 recorded and decided by the client role. AF-11 and AF-15 are fixed |
+| 4. Acceptance decision | Conditional acceptance, 26 December 2026 |
 
 ## 1. Acceptance scenarios
 
@@ -141,22 +141,31 @@ Overall answer: the site does its job, but the participant would hardly use it w
 | AF-08 | Cancelling a placement, and closing an animal without deleting its applications, make sense. | UR-05, UR-07 | No change | Section 2.1 |
 | AF-09 | Staff should be able to add a reason when they close an animal. | SR-15 | Defer, listed in Requirements.md section 13.1 | [Requirements](Requirements.md) |
 | AF-10 | A real shelter also needs photos, age and health of the animals, and contact details and basic questions for applicants. | SR-01, SR-03 | Defer, the project uses synthetic data and one applicant ID only | Section 2.1 |
-| AF-11 | An applicant who closes the page cannot find the application again. The hint to keep the address is easy to overlook. | UR-03 | Proposed: fix the hint, show it at the top of the receipt. The search stays deferred (AF-04) | Section 2.2, U2 |
-| AF-12 | Unavailable gives no reason, for example whether the animal is ill. | SR-01 | Proposed: defer, together with AF-02 | Section 2.2, U3 |
-| AF-13 | An approval closes the other applications without asking for confirmation. | SR-09, SR-11 | Proposed: defer | Section 2.2, U4 |
-| AF-14 | "Close to applications" sounds permanent. | SR-15 | Proposed: defer, together with AF-09 | Section 2.2, U5 |
-| AF-15 | Staff look for the cancellation on the card of the animal, and "placement" is an unfamiliar word. | SR-14 | Proposed: fix the text, for example "Cancel adoption" | Section 2.2, U6 |
+| AF-11 | An applicant who closes the page cannot find the application again. The hint to keep the address is easy to overlook. | UR-03 | Fixed. The receipt starts with an instruction to save or bookmark the page. The search stays deferred (AF-04) | Section 3.1 |
+| AF-12 | Unavailable gives no reason, for example whether the animal is ill. | SR-01 | Defer, together with AF-02 | Section 2.2, U3 |
+| AF-13 | An approval closes the other applications without asking for confirmation. | SR-09, SR-11 | Defer. The closure rule stays (AF-07) | Section 2.2, U4 |
+| AF-14 | "Close to applications" sounds permanent. | SR-15 | Defer, together with AF-09 | Section 2.2, U5 |
+| AF-15 | Staff look for the cancellation on the card of the animal, and "placement" is an unfamiliar word. | SR-14 | Fixed. The button is now "Cancel adoption". The cancellation rules did not change | Section 3.1 |
 
 The session also confirmed AF-04, AF-09 and AF-10.
 
-Efe proposed the decisions. For AF-01 to AF-10, Erban Gürcan confirmed them in the simulated client role on 26 December 2026 and decided AF-03 and AF-07 ([comment on #66](https://github.com/Erbangurcan/OnlinePetAdoption/pull/66#issuecomment-8076967699)). Deferred findings are possible future improvements and do not block the release.
+Efe proposed the decisions. Erban Gürcan decided them in the simulated client role on 26 December 2026: [AF-01 to AF-10](https://github.com/Erbangurcan/OnlinePetAdoption/pull/66#issuecomment-8076967699) and [AF-11 to AF-15](https://github.com/Erbangurcan/OnlinePetAdoption/pull/66#issuecomment-8094508599). Deferred findings are possible future improvements and do not block the release.
 
 Known limits before the sessions: anyone with the link can open a receipt (Q7), and there are no notifications. Both are listed in the requirements.
 
+### 3.1 Fixes for AF-11 and AF-15
+
+| Step | Commit | Result |
+|---|---|---|
+| Red | `1372652` | 2 failed, 85 passed ([run 133](https://github.com/Erbangurcan/OnlinePetAdoption/actions/runs/51957791235)) |
+| Green | `d8ee3cf` | 87 passed ([run 134](https://github.com/Erbangurcan/OnlinePetAdoption/actions/runs/51957902616)) |
+
+No refactoring was needed. The tests are `Receipt_AsksTheApplicantToSaveThePageBeforeAnyDetails` and `StaffPage_OffersCancellationOnlyForThePlacementAndShowsItInTheHistory`. Both changes were also checked on the running site: the instruction is the first text below the title of the receipt, and "Cancel adoption" sets the application to Cancelled with its reason. The hands-on tasks were not repeated with a participant after the fixes, so the result of U2 stays Not done.
+
 ## 4. Acceptance decision
 
-**Pending.** The hands-on session is recorded. The client role now decides AF-11 to AF-15 and gives the final acceptance decision.
+The client role accepted the agreed course-project scope, based on the 25 passed acceptance steps and the 5 of 6 completed hands-on tasks ([comment on #66](https://github.com/Erbangurcan/OnlinePetAdoption/pull/66#issuecomment-8094508599)).
 
 | Date | Role and name | Decision | Conditions |
 |---|---|---|---|
-| Pending | | | |
+| 26 December 2026 | Erban Gürcan, simulated Adoption Coordinator | Conditional acceptance | AF-11 and AF-15 are implemented and checked before K-25 is closed. Met, see section 3.1 |
