@@ -49,6 +49,7 @@ public sealed class AdoptionWebFlowTests : IAsyncLifetime
         await StopAsync();
 
         File.Delete(StoragePath);
+        File.Delete(Path.Combine(dataDirectory.FullName, DataFormat.MarkerFileName));
 
         var keys = new DirectoryInfo(
             Path.Combine(dataDirectory.FullName, "DataProtection-Keys"));
