@@ -52,6 +52,8 @@ public sealed class AdoptionApplicationService
     private readonly object gate = new();
     private readonly string? storagePath;
     private readonly string? closurePath;
+    private readonly string? formatPath;
+    private bool formatRecorded;
     private readonly List<AdoptionApplication> applications;
     private readonly List<AnimalClosure> closures;
 
@@ -63,6 +65,14 @@ public sealed class AdoptionApplicationService
 
         // applications.json -> applications.closures.json, in the same folder.
         closurePath = Path.ChangeExtension(this.storagePath, ".closures.json");
+
+        // K-27: refuse data from a newer release before reading any of it.
+        if (this.storagePath is not null)
+        {
+            formatPath = Path.Combine(
+                Path.GetDirectoryName(this.storagePath)!, DataFormat.MarkerFileName);
+            DataFormat.EnsureReadable(formatPath);
+        }
 
         applications = Load<AdoptionApplication>(this.storagePath);
         closures = Load<AnimalClosure>(closurePath);
@@ -415,11 +425,19 @@ public sealed class AdoptionApplicationService
                 $"{Path.GetFileName(path)} must contain a list.");
     }
 
-    private static void Save<T>(
+    // Called inside the lock.
+    private void Save<T>(
         string path,
         List<T> snapshot)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+
+        // Recorded before the data, so data this release wrote is never unmarked.
+        if (!formatRecorded && formatPath is not null)
+        {
+            DataFormat.Record(formatPath);
+            formatRecorded = true;
+        }
 
         var temporaryPath = $"{path}.{Guid.NewGuid():N}.tmp";
 
