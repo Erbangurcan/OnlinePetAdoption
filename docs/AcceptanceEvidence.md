@@ -98,7 +98,7 @@ Overall, the participant found the site simple and clear and the rules well buil
 | Item | Record |
 |---|---|
 | Date | 26 December 2026, about 16:00 to 16:03 (UTC+3) |
-| Participant | Friend of Efe, in the applicant role and then in the staff role |
+| Participant | Another friend of Efe, not the participant of section 2.1. Applicant role first, then staff role |
 | Format | Used the site on Efe's computer, then sent a written comment in Turkish through Efe |
 | Source revision | Release build of `aceaf98`. The code in `src` has not changed since |
 | Data | Synthetic. Two applications for Milo (B-102 and C-103) were prepared before the session |
