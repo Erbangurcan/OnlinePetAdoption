@@ -18,6 +18,22 @@ GitHub Actions builds and tests the application before creating a Docker image.
 Each image is tagged with the exact Git commit SHA. The packaged image is
 uploaded as a downloadable artifact named `online-pet-adoption-<SHA>`.
 
+Since K-27 the artifact also holds `online-pet-adoption.tar.gz.sha256` and
+`image-id.txt`, and the job summary lists the image, image ID, SHA-256 and data
+format. Check a downloaded package before loading it:
+
+```powershell
+(Get-FileHash online-pet-adoption.tar.gz -Algorithm SHA256).Hash.ToLower()
+Get-Content online-pet-adoption.tar.gz.sha256
+```
+
+The two hashes must match. After `docker load`, the image ID must match
+`image-id.txt`:
+
+```powershell
+docker image inspect --format '{{ .Id }}' $image
+```
+
 Artifacts are kept for 90 days. Downloading one requires a GitHub account with
 read access to the repository. Only packages from pushes to main carry a SHA
 that exists in main's history. Pull request runs build from a temporary merge
@@ -99,6 +115,27 @@ no compatible previous package: CI then reports a warning instead of a rollback
 rehearsal, and rolling it back means restoring the backup made before it was
 deployed (section 7).
 
+### Refusal of a newer data format
+
+Since K-27 a release writes its format into `data-format.txt`, next to
+`applications.json`, before it saves data. At start it reads that file:
+
+| `data-format.txt` | Result |
+|---|---|
+| Missing (data from before K-27, or no data yet) | Starts and reads the data |
+| Same or lower format | Starts and reads the data. The next save records its own format |
+| Higher format | Does not start. The log says which format the data uses and which this release reads |
+| Not a number | Does not start |
+
+The data is not changed when a release refuses it. Start a release that reads
+that format, or restore the backup made before the newer release was deployed
+(section 7). The application's format (`DataFormat.Current`) and
+`data-format-version.txt` must match, and a test checks this.
+
+Releases from before K-27 ignore `data-format.txt`. They cannot refuse newer
+data themselves, so the package selection above is what keeps them away from
+it. The marker does not change the stored data, so the format stays 6.
+
 To select a package, run the same script CI uses from an up-to-date clone:
 
 ```powershell
@@ -148,11 +185,16 @@ Keep the original volume until the restored deployment has been verified.
 
 ## 8. Rollback Rehearsal
 
+Before packaging, CI starts the new image on synthetic data marked with the
+next format number. The step fails unless the release exits, logs the format
+and leaves the marker unchanged.
+
 CI runs the rehearsal on every push to main and every pull request, using
 synthetic data:
 
 1. `scripts/select_rollback_package.py` selects the previous compatible package
-   from main and CI downloads it. The image tag and its revision label must
+   from main and CI downloads it. If the package has a checksum file, CI checks
+   it first. The image tag and its revision label must
    match the selected commit.
 2. `scripts/rehearse_rollback.sh` stores an approval by staff and an application
    closed with a reason, and backs up the volume.

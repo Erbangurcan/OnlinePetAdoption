@@ -1,0 +1,28 @@
+K-27 Red run, 26 December 2026 (Windows, .NET SDK 10.0.405)
+Stage: DataFormatTests and declarations only (DataFormat.Current, MarkerFileName, IncompatibleDataFormatException)
+$ dotnet test tests/OnlinePetAdoption.Tests/OnlinePetAdoption.Tests.csproj
+
+  Failed OnlinePetAdoption.Tests.DataFormatTests.WebApplication_WithDataFromANewerFormat_DoesNotStart [22 ms]
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(OnlinePetAdoption.Web.Adoptions.IncompatibleDataFormatException)
+  Failed OnlinePetAdoption.Tests.DataFormatTests.Start_WithAnUnreadableFormatMarker_IsRefused(marker: "-1") [2 ms]
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(OnlinePetAdoption.Web.Adoptions.IncompatibleDataFormatException)
+  Failed OnlinePetAdoption.Tests.DataFormatTests.Start_WithAnUnreadableFormatMarker_IsRefused(marker: "six") [2 ms]
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(OnlinePetAdoption.Web.Adoptions.IncompatibleDataFormatException)
+  Failed OnlinePetAdoption.Tests.DataFormatTests.Start_WithAnUnreadableFormatMarker_IsRefused(marker: "") [2 ms]
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(OnlinePetAdoption.Web.Adoptions.IncompatibleDataFormatException)
+  Failed OnlinePetAdoption.Tests.DataFormatTests.Start_WithOlderOrUnmarkedData_LoadsItAndUpdatesTheMarkerOnSave(marker: null) [24 ms]
+   System.IO.FileNotFoundException : Could not find file '<temp>\data-format.txt'.
+  Failed OnlinePetAdoption.Tests.DataFormatTests.Start_WithOlderOrUnmarkedData_LoadsItAndUpdatesTheMarkerOnSave(marker: "5") [20 ms]
+   Assert.Equal() Failure: Strings differ
+Expected: "6"
+Actual:   "5"
+  Failed OnlinePetAdoption.Tests.DataFormatTests.Save_RecordsTheCurrentFormatNextToTheData [11 ms]
+   System.IO.FileNotFoundException : Could not find file '<temp>\data-format.txt'.
+  Failed OnlinePetAdoption.Tests.DataFormatTests.Start_WithDataFromANewerFormat_IsRefusedAndLeavesTheDataUnchanged [12 ms]
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(OnlinePetAdoption.Web.Adoptions.IncompatibleDataFormatException)
+Failed!  - Failed:     8, Passed:    87, Skipped:     0, Total:    95, Duration: 4 s - OnlinePetAdoption.Tests.dll (net10.0)

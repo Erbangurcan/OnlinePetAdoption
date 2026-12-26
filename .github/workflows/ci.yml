@@ -109,17 +109,58 @@ jobs:
           docker logs pet-adoption-test
           exit 1
 
+      # K-27: data written by a newer release must stop this release from
+      # starting, instead of being misread. Uses a format one above ours.
+      - name: Check refusal of a newer data format
+        run: |
+          image="online-pet-adoption:$GITHUB_SHA"
+          newer=$(( $(grep -v '^#' data-format-version.txt | tr -d '[:space:]') + 1 ))
+          docker volume create format-check-data >/dev/null
+          trap 'docker rm -f format-check >/dev/null 2>&1 || true; docker volume rm -f format-check-data >/dev/null 2>&1 || true' EXIT
+
+          docker run --rm -v format-check-data:/app/App_Data --entrypoint sh "$image" \
+            -c "echo '[]' > /app/App_Data/applications.json && echo $newer > /app/App_Data/data-format.txt"
+
+          # 124 would mean the release kept running until the timeout.
+          set +e
+          output=$(timeout 60 docker run --name format-check -v format-check-data:/app/App_Data "$image" 2>&1)
+          status=$?
+          set -e
+          if [ "$status" -eq 0 ] || [ "$status" -eq 124 ]; then
+            echo "$output"
+            echo "::error title=Data format::The release started on data in format $newer (exit $status)."
+            exit 1
+          fi
+          grep -F "uses format $newer" <<<"$output"
+
+          stored=$(docker run --rm -v format-check-data:/app/App_Data --entrypoint cat "$image" /app/App_Data/data-format.txt)
+          test "$stored" = "$newer"
+          echo "The release refused data in format $newer and left it unchanged."
+
       - name: Package Docker image
         run: |
           mkdir -p release
-          docker save "online-pet-adoption:$GITHUB_SHA" \
-            | gzip > release/online-pet-adoption.tar.gz
+          image="online-pet-adoption:$GITHUB_SHA"
+          docker save "$image" | gzip > release/online-pet-adoption.tar.gz
+          # Checksum of the file inside the downloaded artifact, and the image ID
+          # that docker image inspect shows after docker load.
+          (cd release && sha256sum online-pet-adoption.tar.gz > online-pet-adoption.tar.gz.sha256)
+          docker image inspect --format '{{ .Id }}' "$image" > release/image-id.txt
+          {
+            echo "### Release package"
+            echo "| Item | Value |"
+            echo "|---|---|"
+            echo "| Image | \`$image\` |"
+            echo "| Image ID | \`$(cat release/image-id.txt)\` |"
+            echo "| SHA-256 of online-pet-adoption.tar.gz | \`$(cut -d' ' -f1 release/online-pet-adoption.tar.gz.sha256)\` |"
+            echo "| Data format | $(grep -v '^#' data-format-version.txt | tr -d '[:space:]') |"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload versioned package
         uses: actions/upload-artifact@v4
         with:
           name: online-pet-adoption-${{ github.sha }}
-          path: release/online-pet-adoption.tar.gz
+          path: release/
       # Rollback: runs on pushes to main and on pull requests. The previous
       # package is the newest earlier main commit with the same data format
       # (data-format-version.txt) and an unexpired package.
@@ -143,6 +184,10 @@ jobs:
         env:
           PREVIOUS_COMMIT: ${{ steps.rollback.outputs.commit }}
         run: |
+          # Packages from before K-27 have no checksum file.
+          if [ -f rollback/online-pet-adoption.tar.gz.sha256 ]; then
+            (cd rollback && sha256sum -c online-pet-adoption.tar.gz.sha256)
+          fi
           previous=$(docker load -i rollback/online-pet-adoption.tar.gz \
             | sed -n 's/^Loaded image: //p')
           revision=$(docker image inspect \
