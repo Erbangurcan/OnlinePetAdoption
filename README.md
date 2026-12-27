@@ -9,6 +9,9 @@ The purpose of the application is to help animal shelters manage
 animal records, adoption applications, staff decisions, placement
 status and application history.
 
+Progress report: [23 December 2026 checkpoint (PDF)](docs/OnlinePetAdoptionProgressReportFormatted.pdf)
+
+
 ## 2. Team Members
 
 - Erban Gürcan
