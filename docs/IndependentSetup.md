@@ -98,6 +98,9 @@ Retest plan:
    record the results in this document as section 6.
 4. Also try the backup and restore commands in section 7 of that document.
 
+K-27 turns this plan into a checklist for the release package:
+[Release.md](Release.md), section 5.
+
 ## 6. Evidence
 
 - Release revision: [a1ba9e1](https://github.com/Erbangurcan/OnlinePetAdoption/commit/a1ba9e1)

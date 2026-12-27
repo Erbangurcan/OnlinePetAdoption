@@ -216,7 +216,7 @@ synthetic data:
 - [Rollback verification](https://github.com/Erbangurcan/OnlinePetAdoption/actions/runs/50178468645) (first rehearsal, on the K-08 branch)
 - [K-08B assessment and rollback on main](https://github.com/Erbangurcan/OnlinePetAdoption/issues/19)
 
-## 10. Remaining Release Verification
+## 10. Release Verification
 
-- Independent setup attempt by another team member.
-- Final release verification after remaining features are integrated.
+The release steps, the independent package setup and its record are in
+[Release.md](Release.md).
