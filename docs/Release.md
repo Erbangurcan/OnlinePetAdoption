@@ -6,18 +6,20 @@
 |---|---|
 | Card | [K-27, issue #55](https://github.com/Erbangurcan/OnlinePetAdoption/issues/55) |
 | Tag | `v1.0.0` (not created yet) |
-| Release revision | To be recorded: main after K-25 (PR #66) is merged |
-| CI run of the revision | To be recorded: the push run on main for that revision |
-| Package | `online-pet-adoption-<SHA>` from that run |
-| SHA-256 of `online-pet-adoption.tar.gz` | To be recorded from the run's job summary |
-| Image ID | To be recorded from the run's job summary |
+| Release revision | [`c04b65e`](https://github.com/Erbangurcan/OnlinePetAdoption/commit/c04b65e98dd35519fd4125c8878afa699e842d52) (main after K-25, PR #66) |
+| CI run of the revision | [run 52120563195](https://github.com/Erbangurcan/OnlinePetAdoption/actions/runs/52120563195), push to main, all steps passed |
+| Package | `online-pet-adoption-c04b65e98dd35519fd4125c8878afa699e842d52`, 92.6 MB. Artifact digest `sha256:d8d7d9578d623dc852e437237fadcaf9c47c840b040f18c794e60cd87420267e` |
+| SHA-256 of `online-pet-adoption.tar.gz` | `ead64aceec7afa1f3ed9dd98528175382b22322fb3b021244fdbec26bcebf88c` |
+| Image | `online-pet-adoption:c04b65e98dd35519fd4125c8878afa699e842d52` |
+| Image ID | `sha256:6faa9cdacea09be41c63e98c095f4614b5bf445baf3917d400c6fd40cda21c72` |
 | Data format | 6 |
-| Regression on the revision | To be recorded (section 4) |
+| Regression on the revision | 96/96 passed locally. The CI test step passed (section 4) |
 | Independent package setup | To be recorded by a team member other than Anıl (section 5) |
 
-The release can only be tagged after K-25 is merged, because PR #66 changes
-Razor pages, CSS and tests. The tag must point at the revision that CI and the
-regression tested.
+The release revision is the merge of K-25, because PR #66 was the last change
+to Razor pages, CSS and tests. The tag must point at the revision that CI and
+the regression tested. Later merges that change documentation only do not
+change the tested code.
 
 ## 2. Release Steps
 
@@ -32,7 +34,7 @@ regression tested.
 
    ```powershell
    git fetch origin
-   git tag -a v1.0.0 SHA -m "Online Pet Adoption v1.0.0"
+   git tag -a v1.0.0 c04b65e98dd35519fd4125c8878afa699e842d52 -m "Online Pet Adoption v1.0.0"
    git push origin v1.0.0
    ```
 
@@ -59,16 +61,16 @@ so section 4 repeats the regression on the release revision.
 ## 4. Regression on the Release Revision
 
 ```powershell
-git switch --detach SHA
+git switch --detach c04b65e98dd35519fd4125c8878afa699e842d52
 dotnet test tests/OnlinePetAdoption.Tests -c Release
 ```
 
 | Item | Result |
 |---|---|
-| Revision | To be recorded |
-| .NET SDK | To be recorded (`dotnet --version`) |
-| Tests | To be recorded |
-| CI run tests | To be recorded |
+| Revision | `c04b65e`, run on 2026-12-27 in a clean worktree |
+| .NET SDK | 10.0.405 (CI: the SDK installed by `actions/setup-dotnet`) |
+| Tests | 96 passed, 0 failed, 0 skipped |
+| CI run tests | Step "Run xUnit tests" passed in run 52120563195 |
 
 ## 5. Independent Package Setup
 
@@ -79,7 +81,7 @@ folder and new volume names, so no earlier data is used.
 ### 5.1 Download and check the package
 
 1. Sign in to GitHub, open the CI run from section 1 and download
-   `online-pet-adoption-<SHA>`. Extract it into the empty folder.
+   `online-pet-adoption-c04b65e98dd35519fd4125c8878afa699e842d52`. Extract it into the empty folder.
 2. Check the file:
 
    ```powershell
@@ -93,7 +95,7 @@ folder and new volume names, so no earlier data is used.
 
    ```powershell
    docker load -i online-pet-adoption.tar.gz
-   $image = "online-pet-adoption:SHA"
+   $image = "online-pet-adoption:c04b65e98dd35519fd4125c8878afa699e842d52"
    docker image inspect --format '{{ .Id }}' $image
    Get-Content image-id.txt
    ```
@@ -223,11 +225,11 @@ Remove-Item Env:Staff__Accounts__staff001
 ```text
 Online Pet Adoption v1.0.0
 
-Revision: SHA
-CI run: RUN_URL
-Package: online-pet-adoption-SHA (CI artifact, kept for 90 days)
-SHA-256: SHA256
-Image ID: IMAGE_ID
+Revision: c04b65e98dd35519fd4125c8878afa699e842d52
+CI run: https://github.com/Erbangurcan/OnlinePetAdoption/actions/runs/52120563195
+Package: online-pet-adoption-c04b65e98dd35519fd4125c8878afa699e842d52 (CI artifact, kept for 90 days)
+SHA-256 of online-pet-adoption.tar.gz: ead64aceec7afa1f3ed9dd98528175382b22322fb3b021244fdbec26bcebf88c
+Image ID: sha256:6faa9cdacea09be41c63e98c095f4614b5bf445baf3917d400c6fd40cda21c72
 Data format: 6
 
 Verification: docs/FinalVerification.md, docs/FaultInjection.md,
