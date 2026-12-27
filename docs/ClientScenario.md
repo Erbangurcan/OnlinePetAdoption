@@ -74,6 +74,7 @@ The actual exchanges are recorded in [ValidationEvidence.md](ValidationEvidence.
 | Date and channel | Participants and roles | Question or scenario | Actual finding or unresolved issue | Decision and affected ID | Owner and follow-up |
 | --- | --- | --- | --- | --- | --- |
 | 22 and 23 December 2026, written | Erban Gürcan in the simulated Adoption Coordinator role | Q4–Q11 | See ValidationEvidence.md | See ValidationEvidence.md | Efe (K-13) |
-| Pending | Unconfirmed | Q1–Q3 | No separate answer recorded | The rules for the catalog and unavailable animals were confirmed (SR-01, SR-02) | K-25 |
+| 26 December 2026 | Erban Gürcan in the simulated Adoption Coordinator role | Findings AF-01 to AF-15 | See [AcceptanceEvidence.md](AcceptanceEvidence.md), section 3 | Conditional acceptance, both conditions met | Efe (K-25) |
+| Pending | Unconfirmed | Q1–Q3 | No separate answer recorded | The rules for the catalog and unavailable animals were confirmed (SR-01, SR-02) | None. Scenario B passed in K-25 |
 
 If feedback is unavailable, record the actual contact attempt and the assumption still in use. Record independent review findings in the [review log](RequirementsDecisions.md#independent-review).
