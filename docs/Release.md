@@ -5,7 +5,7 @@
 | Item | Record |
 |---|---|
 | Card | [K-27, issue #55](https://github.com/Erbangurcan/OnlinePetAdoption/issues/55) |
-| Tag | `v1.0.0` (not created yet) |
+| Tag | [`v1.0.0`](https://github.com/Erbangurcan/OnlinePetAdoption/releases/tag/v1.0.0), annotated, on `c04b65e`. GitHub Release published on 2026-12-27 |
 | Release revision | [`c04b65e`](https://github.com/Erbangurcan/OnlinePetAdoption/commit/c04b65e98dd35519fd4125c8878afa699e842d52) (main after K-25, PR #66) |
 | CI run of the revision | [run 52120563195](https://github.com/Erbangurcan/OnlinePetAdoption/actions/runs/52120563195), push to main, all steps passed |
 | Package | `online-pet-adoption-c04b65e98dd35519fd4125c8878afa699e842d52`, 92.6 MB. Artifact digest `sha256:d8d7d9578d623dc852e437237fadcaf9c47c840b040f18c794e60cd87420267e` |
