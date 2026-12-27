@@ -5,7 +5,7 @@
 - Project: Online Pet Adoption Site (Topic 16)
 - Methodology: Kanban
 - Work items: K-03 (first baseline), K-21 (final update)
-- Version: 1.3
+- Version: 1.4
 - Status: Final baseline with CR-01 to CR-04. Requirements covered by a recorded client decision are Validated, the others stay Draft.
 - Prepared by: Efe Şamil Sarıgül
 - Baseline revision of the code: `main` at `aceaf98`
@@ -643,7 +643,8 @@ These points are known and are not part of this version.
 | Notifications (IR-05) | Out of scope |
 | Reason and history of temporary closures | Not asked for in Q8. The staff page shows who closed the animal and when, until it is reopened |
 | More than one running instance | One instance is enough for the shelter in this scope (AD-01, AD-02) |
-| Final acceptance by the client role | Planned in K-25 |
+
+The client role conditionally accepted the system on 26 December 2026, and both conditions are met. The scenarios, the usability session and the findings are in [AcceptanceEvidence.md](AcceptanceEvidence.md).
 
 Models are in [Models.md](Models.md).
 
@@ -683,3 +684,4 @@ The impact is described in the [change analysis](ChangeAnalysis.md). The require
 | 1.1 | 2026-12-23 | Efe Şamil Sarıgül | Added CR-01 after it was merged (`0fa0ca5`): SR-04, BR-05, a decision table row, FS-01 and T7 | Baseline |
 | 1.2 | 2026-12-23 | Efe Şamil Sarıgül | Added CR-04 after it was merged (`ec84dcb`): SR-04, BR-05, T7 and Q11. FS-01 now names the duplicate check, as suggested by Anıl on PR #42 | Baseline |
 | 1.3 | 2026-12-25 | Efe Şamil Sarıgül | Final update in K-21. Added CR-02 (`8d12fe3`) and CR-03 (`aceaf98`): UR-07, SR-14, SR-15, BR-06, BR-07, FS-03, T8 and T9, with changes to UR-05, SR-01, SR-02, SR-05 and SR-07 to SR-12, the state model and the decision table. Added T10 and T11 from the K-20 audit, the SR-13 test, the links to code and pull requests, and the deferred items | Baseline |
+| 1.4 | 2026-12-27 | Efe Şamil Sarıgül | Replaced the deferred item for final acceptance with the result of K-25. No requirement changed | Baseline |

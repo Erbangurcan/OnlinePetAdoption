@@ -194,6 +194,7 @@ before integration into the main branch.
 - [GitHub Actions](https://github.com/Erbangurcan/OnlinePetAdoption/actions)
 - [Project Issues](https://github.com/Erbangurcan/OnlinePetAdoption/issues)
 - [Project Kickoff and Working Agreement](docs/OnlinePetAdoption_Kickoff.md)
+- [Final Acceptance and Usability](docs/AcceptanceEvidence.md)
 - [Independent Setup Record](docs/IndependentSetup.md)
 - [CI Test Reporting and Failure Analysis](docs/PipelineReport.md)
 - [Controlled Fault Injection](docs/FaultInjection.md)
