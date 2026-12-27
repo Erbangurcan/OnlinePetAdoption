@@ -65,19 +65,19 @@ public sealed class PlacementCancellationWebTests : IAsyncLifetime
         await SubmitAndGetReceiptPathAsync("applicant-002");
         await SignInAsync();
 
-        Assert.DoesNotContain("Cancel placement", await client.GetStringAsync("/staff"));
+        Assert.DoesNotContain("Cancel adoption", await client.GetStringAsync("/staff"));
 
         using var approval = await StaffPostAsync("Approve", $"id={IdFrom(approved)}");
         var placed = await client.GetStringAsync("/staff");
-        Assert.Contains("Cancel placement of applicant-001 for Milo", placed);
-        Assert.DoesNotContain("Cancel placement of applicant-002", placed);
+        Assert.Contains("Cancel adoption of applicant-001 for Milo", placed);
+        Assert.DoesNotContain("Cancel adoption of applicant-002", placed);
         Assert.Contains("The applicant withdrew", placed);
         Assert.Contains("The applicant did not come", placed);
 
         using var cancel = await CancelAsync(IdFrom(approved), "Withdrew");
         var cancelled = await client.GetStringAsync("/staff");
         Assert.Contains($"Cancelled by {StaffId}: The applicant withdrew.", cancelled);
-        Assert.DoesNotContain("Cancel placement of applicant-001", cancelled);
+        Assert.DoesNotContain("Cancel adoption of applicant-001", cancelled);
     }
 
     [Fact]
@@ -121,6 +121,17 @@ public sealed class PlacementCancellationWebTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Conflict, repeated.StatusCode);
         Assert.Contains("The applicant withdrew.", await client.GetStringAsync(approved));
         Assert.DoesNotContain("The applicant did not come.", await client.GetStringAsync(approved));
+    }
+
+    // K-25, finding AF-11: a participant overlooked the hint at the bottom of the page.
+    [Fact]
+    public async Task Receipt_AsksTheApplicantToSaveThePageBeforeAnyDetails()
+    {
+        var receipt = await client.GetStringAsync(await SubmitAndGetReceiptPathAsync("applicant-001"));
+
+        var hint = receipt.IndexOf("Save or bookmark this page", StringComparison.Ordinal);
+        Assert.True(hint >= 0, "The receipt does not ask the applicant to save the page.");
+        Assert.True(hint < receipt.IndexOf("<dt>Status</dt>", StringComparison.Ordinal));
     }
 
     private static string IdFrom(Uri receiptPath) => receiptPath.OriginalString.Split('/')[^1];

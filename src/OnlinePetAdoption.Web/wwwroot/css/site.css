@@ -141,6 +141,7 @@ input {
 form button { margin-top: 1rem; }
 .validation { display: block; color: #9b251c; }
 .field-validation-valid, .validation-summary-valid { display: none; }
+.panel .notice { padding: .75rem 1rem; border-radius: .45rem; color: #544725; background: #f3ebd4; }
 .receipt-details { margin-block: 1.25rem; }
 .receipt-details dt { font-weight: 700; }
 .receipt-details dd { margin: 0 0 1rem; overflow-wrap: anywhere; }
