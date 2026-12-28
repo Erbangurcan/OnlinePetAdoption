@@ -14,7 +14,7 @@
 | Image ID | `sha256:6faa9cdacea09be41c63e98c095f4614b5bf445baf3917d400c6fd40cda21c72` |
 | Data format | 6 |
 | Regression on the revision | 96/96 passed locally. The CI test step passed (section 4) |
-| Independent package setup | To be recorded by a team member other than Anıl (section 5) |
+| Independent package setup | Done by Erban Gürcan on 27 and 28 December 2026. All checks passed. Full log review and final cleanup not verified (section 5.9) |
 
 The release revision is the merge of K-25, because PR #66 was the last change
 to Razor pages, CSS and tests. The tag must point at the revision that CI and
@@ -199,17 +199,23 @@ Remove-Item Env:Staff__Accounts__staff001
 
 ### 5.9 Record
 
+Performed by Erban Gürcan, who is not the release author. Reported on
+[PR #70](https://github.com/Erbangurcan/OnlinePetAdoption/pull/70#issuecomment-8147763648)
+and recorded here as reported. Terminal output for 5.5 is in
+[K27-independent-setup.md](evidence/K27-independent-setup.md).
+
 | Item | Result |
 |---|---|
-| Performed by, date | |
-| Operating system, Docker version | |
-| 5.1 SHA-256 and image ID match | |
-| 5.3 health, data, logs | |
-| 5.4 backup | |
-| 5.5 newer format refused, marker unchanged | |
-| 5.6 rollback and back to the release | |
-| 5.7 restore | |
-| Problems and corrections to this guide | |
+| Performed by, date | Erban Gürcan, 27 December 2026. 5.5 repeated on 28 December 2026 |
+| Operating system, Docker version | Windows with WSL 2, Docker Engine 29.10.2. Docker was installed for this attempt |
+| 5.1 SHA-256 and image ID match | Passed. SHA-256 of the downloaded archive `ead64ace…bf88c` and image ID `sha256:6faa9cda…1c72` match section 1 |
+| 5.3 health, data, logs | Passed: `Healthy`. Milo and Hazel available, Luna unavailable. `applicant-001` Approved, `applicant-002` Closed with "Closed because this animal was adopted.", Milo Adopted. Logs: a search for the access code found nothing. **Not verified:** the full startup log was not kept, so no complete log review |
+| 5.4 backup | Passed: `applications.json` (646 bytes, both applications with history) and `data-format.txt` with `6` |
+| 5.5 newer format refused, marker unchanged | Passed: exit code 139, `IncompatibleDataFormatException` with "The stored data uses format 7, but this release reads format 6 or older", marker still `7` |
+| 5.6 rollback and back to the release | Passed. Previous package `online-pet-adoption-41af0a7fe38d9254d56eed20bc9776ad16cffcdd` ([run 52117678293](https://github.com/Erbangurcan/OnlinePetAdoption/actions/runs/52117678293), format 6), its SHA-256 `dd5eb02c…cc1f7` matched CI. On the same volume: `Healthy`, the receipts unchanged, Milo Adopted. Back on the release: `Healthy`, Milo Adopted |
+| 5.7 restore | Passed: new volume from the backup, `Healthy`, both receipts unchanged |
+| 5.8 reset | **Not verified** after the repeated 5.5 test. Only synthetic data was used |
+| Problems and corrections to this guide | No application defect found. Docker had to be installed first. Exit code 139 is recorded as reported. The guide only requires a code other than 0 |
 
 ## 6. Known Limits
 
