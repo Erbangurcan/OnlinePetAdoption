@@ -86,6 +86,11 @@ the project. The policy record is in the
 - Docker, only to run the packaged release (see
   [Deployment and Rollback](docs/DeploymentAndRollback.md))
 
+To run the released package instead of the source, follow
+[Release v1.0.0](docs/Release.md), section 5. It covers downloading and
+checking the package, configuration, health, logs, backup, rollback, restore
+and reset.
+
 The commands below also work unchanged in Windows PowerShell.
 
 On Windows, clone into a short folder path such as `C:\src`. A deeply nested
@@ -198,6 +203,8 @@ before integration into the main branch.
 - [Independent Setup Record](docs/IndependentSetup.md)
 - [CI Test Reporting and Failure Analysis](docs/PipelineReport.md)
 - [Controlled Fault Injection](docs/FaultInjection.md)
+- [Release v1.0.0](docs/Release.md)
+- [Deployment and Rollback](docs/DeploymentAndRollback.md)
 
 ## 12. Project Scope
 
